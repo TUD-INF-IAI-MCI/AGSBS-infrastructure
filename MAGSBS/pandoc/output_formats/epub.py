@@ -126,7 +126,10 @@ class EpubConverter(OutputGenerator):
             ast = self.__generate_ast(file_info, kwargs["path"], document_cache)
             self.__convert_document(ast, kwargs["path"])
         except errors.MAGSBS_error as err:
-            raise err
+            # lecture-wide steps lack file; report lecture root
+            if not err.path:
+                err.path = kwargs["path"]
+            raise
         finally:
             self.cleanup()
 
@@ -215,10 +218,10 @@ class EpubConverter(OutputGenerator):
 
     @staticmethod
     def __get_json_ast(path, document_cache=None):
+        """Return modifiable AST of document, from cache if given."""
         if document_cache is not None:
             return document_cache.get_copy(path)
-        with open(path, encoding="utf-8") as file:
-            return contentfilter.load_pandoc_ast(file.read())
+        return contentfilter.file2json_ast(path)
 
     # pylint: disable=too-many-locals
     def __convert_document(self, json_ast, path):

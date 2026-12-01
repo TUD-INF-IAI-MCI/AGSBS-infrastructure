@@ -254,6 +254,22 @@ class test_EPUBConverter(unittest.TestCase):
         self.assertEqual(ctx.exception.path, chapter)
         self.assertEqual(ctx.exception.line, 3)
 
+    def test_that_lecture_wide_errors_point_to_lecture_root(self):
+        """Report lecture root for errors without affected file."""
+        h = get_epub_converter()
+        self.call_cleanup_on_me = h
+        error = errors.SubprocessError(["pandoc"], "failed")
+        with (
+            unittest.mock.patch.object(
+                pandoc.output_formats.epub.EpubConverter,
+                "_EpubConverter__generate_ast",
+                side_effect=error,
+            ),
+            self.assertRaises(errors.SubprocessError) as ctx,
+        ):
+            h.convert(["k01/k01.md"], path=self.tmpdir)
+        self.assertEqual(ctx.exception.path, self.tmpdir)
+
     def test_conentfilter_link_converter(self):
         """ast contains a link: 'target.html#target_id'.
         It should get converted to 'ch003.xhtml#target_id'.
@@ -552,6 +568,23 @@ class TestNavbarGeneration(unittest.TestCase):
             )
             + repr(start),
         )
+
+
+class TestFile2JsonAst(unittest.TestCase):
+    """Load Markdown files as Pandoc AST."""
+
+    def test_that_pandoc_errors_name_file(self):
+        """Attach absolute path of file to Pandoc error."""
+        with (
+            tempfile.NamedTemporaryFile("w", suffix=".md") as file,
+            unittest.mock.patch(
+                "MAGSBS.pandoc.contentfilter.load_pandoc_ast",
+                side_effect=errors.SubprocessError(["pandoc"], "failed"),
+            ),
+            self.assertRaises(errors.SubprocessError) as ctx,
+        ):
+            pandoc.contentfilter.file2json_ast(file.name)
+        self.assertEqual(ctx.exception.path, os.path.abspath(file.name))
 
 
 class TestExecute(unittest.TestCase):

@@ -332,7 +332,14 @@ def heading_extractor(key, value, fmt, meta, modify_ast=False):
 def file2json_ast(file_name):
     """Read in specified file and return a JSON AST."""
     with open(file_name, encoding="utf-8") as file:
-        return load_pandoc_ast(file.read())
+        text = file.read()
+    try:
+        return load_pandoc_ast(text)
+    except SubprocessError as e:
+        # Pandoc sees text only; name file
+        if not e.path:
+            e.path = os.path.abspath(file_name)
+        raise
 
 
 def load_pandoc_ast(text):
