@@ -13,22 +13,25 @@ class ConfigurationValuesAreAllSet(Mistake):
     mistake_type = MistakeType.configuration
 
     def __init__(self):
+        """Restrict check to configuration files."""
         super().__init__()
         self.set_file_types(["dcxml"])
 
     def worker(self, *args):
+        """Report first configuration value that is empty or unknown."""
         tree = ET.parse(args[0])
         root = tree.getroot()
 
         def get_tag(node):
+            """Strip XML namespace from tag name."""
             return node.tag[node.tag.find("}") + 1 :]
 
-        for node in root.getchildren():
+        for node in root:
             if not node.text or "unknown" in node.text.lower():
                 return self.error(
                     _(
                         "Error in the lecture configuration: "
-                        "the value {} is unset, thefefore the meta data in the "
+                        "the value {} is unset, therefore the meta data in the "
                         "HTML files cannot be generated."
                     ).format(get_tag(node)),
                     config.get_lnum_of_tag(args[0], node.tag),

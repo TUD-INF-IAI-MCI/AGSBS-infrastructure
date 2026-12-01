@@ -431,7 +431,7 @@ msgstr ""
 
 #: MAGSBS/quality_assurance/all_formats.py:29
 msgid ""
-"Error in the lecture configuration: the value {} is unset, thefefore the "
+"Error in the lecture configuration: the value {} is unset, therefore the "
 "meta data in the HTML files cannot be generated."
 msgstr ""
 
