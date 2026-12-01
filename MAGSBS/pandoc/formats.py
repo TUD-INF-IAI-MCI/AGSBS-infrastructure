@@ -120,44 +120,26 @@ class OutputGenerator:
 
 
 def execute(args, stdin=None, cwd=None):
-    """Convenience wrapper to subprocess.Popen). It'll append the process' stderr
-    to the message from the raised exception. Returned is the unicode stdout
-    output of the program. If stdin=some_value, a pipe to the child is opened
-    and the argument passed.
+    """Run Pandoc command and return its standard output as text.
+
+    Pipe `stdin` to command, if given. Exchange text as UTF-8, as Pandoc
+    requires. Raise SubprocessError with stderr if command is missing or fails.
     """
-    text = None
-    proc = None
-    text = None
-    cwd = cwd if cwd else "."
-    text = ""
     try:
-        if stdin:
-            proc = subprocess.Popen(
-                args,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                stdin=subprocess.PIPE,
-                cwd=cwd,
-            )
-            text = proc.communicate(stdin.encode(datastructures.get_encoding()))
-        else:
-            proc = subprocess.Popen(
-                args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd
-            )
-            text = proc.communicate()
-    except FileNotFoundError as e:
-        msg = "%s:_: %s %s " % (args[0], str(e), text)
-        raise errors.SubprocessError(args, msg)
-    if not proc:
-        raise ValueError(
-            "No subprocess handle exists, even though it "
-            + "should. That's a bug to be reported."
+        proc = subprocess.Popen(
+            args,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            stdin=subprocess.PIPE if stdin else None,
+            cwd=cwd or ".",
         )
-    ret = proc.wait()
-    if ret:
-        msg = "\n".join(map(datastructures.decode, text))
+    except FileNotFoundError as e:
+        raise errors.SubprocessError(args, f"{args[0]}: {e}") from None
+    output = proc.communicate(stdin.encode("utf-8") if stdin else None)
+    if proc.returncode:
+        msg = "\n".join(map(datastructures.decode, output))
         raise errors.SubprocessError(args, msg)
-    return datastructures.decode(text[0])
+    return datastructures.decode(output[0])
 
 
 def remove_temp(fn):

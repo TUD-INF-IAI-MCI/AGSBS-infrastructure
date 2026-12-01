@@ -8,7 +8,6 @@ import enum
 import locale
 import os
 import re
-import sys
 
 from . import common, errors, roman
 
@@ -48,23 +47,15 @@ def gen_id(text, attributes=None):
     return "".join(res_id)
 
 
-def get_encoding():
-    """Return encoding for stdin/stdout."""
-    encoding = sys.getdefaultencoding()  # fallback
-    if hasattr(sys.stdout, encoding) and sys.stdout.encoding:
-        encoding = sys.stdout.encoding
-    return encoding
-
-
 def decode(in_bytes):
     """Decode subprocess output without failing on unknown encodings.
 
-    Try stdout encoding, then locale encoding; drop undecodable bytes as last
-    resort.
+    Try UTF-8, as used by Pandoc, then locale encoding; drop undecodable bytes
+    as last resort.
     """
     if not isinstance(in_bytes, bytes):
         return in_bytes
-    for encoding in dict.fromkeys([get_encoding(), locale.getencoding()]):
+    for encoding in dict.fromkeys(["utf-8", locale.getencoding()]):
         try:
             if output := in_bytes.decode(encoding):
                 return output

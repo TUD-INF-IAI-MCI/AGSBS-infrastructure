@@ -1,10 +1,13 @@
 # This file does NOT test pandoc, but MAGSBS.pandoc ;)
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports,invalid-name
+import io
 import json
 import os
 import shutil
+import sys
 import tempfile
 import unittest
+import unittest.mock
 
 import pandocfilters
 
@@ -525,3 +528,34 @@ class TestNavbarGeneration(unittest.TestCase):
             )
             + repr(start),
         )
+
+
+class TestExecute(unittest.TestCase):
+    """Run subprocesses with UTF-8 text exchange."""
+
+    ECHO = [
+        sys.executable,
+        "-c",
+        "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())",
+    ]
+
+    def test_that_text_round_trips_as_utf8(self):
+        """Send and receive umlauts as UTF-8, independent of locale and stdout."""
+        stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        with (
+            unittest.mock.patch("locale.getencoding", return_value="ascii"),
+            unittest.mock.patch("sys.stdout", stdout),
+        ):
+            self.assertEqual(pandoc.formats.execute(self.ECHO, "Größe ∑"), "Größe ∑")
+
+    def test_that_failing_command_reports_stderr(self):
+        """Include stderr of failed command in error."""
+        args = [sys.executable, "-c", "import sys; sys.exit('Fehler: Größe')"]
+        with self.assertRaises(errors.SubprocessError) as ctx:
+            pandoc.formats.execute(args)
+        self.assertIn("Fehler: Größe", ctx.exception.message)
+
+    def test_that_missing_command_raises_subprocess_error(self):
+        """Report missing program as SubprocessError."""
+        with self.assertRaises(errors.SubprocessError):
+            pandoc.formats.execute(["matuc-does-not-exist"])

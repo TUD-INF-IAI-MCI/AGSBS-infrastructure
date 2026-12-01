@@ -79,13 +79,15 @@ class TestDecode(unittest.TestCase):
         """Decode UTF-8 output with umlauts."""
         self.assertEqual(datastructures.decode("Größe".encode()), "Größe")
 
+    def test_that_locale_encoding_is_fallback(self):
+        """Decode non-UTF-8 output with locale encoding."""
+        with unittest.mock.patch("locale.getencoding", return_value="latin-1"):
+            self.assertEqual(datastructures.decode("Größe".encode("latin-1")), "Größe")
+
     def test_that_undecodable_bytes_are_dropped(self):
         """Drop bytes no tried encoding accepts."""
-        with unittest.mock.patch.object(
-            datastructures, "get_encoding", return_value="ascii"
-        ):
-            with unittest.mock.patch("locale.getencoding", return_value="ascii"):
-                self.assertEqual(datastructures.decode(b"a\xffb"), "ab")
+        with unittest.mock.patch("locale.getencoding", return_value="ascii"):
+            self.assertEqual(datastructures.decode(b"a\xffb"), "ab")
 
 
 ################################################################################
