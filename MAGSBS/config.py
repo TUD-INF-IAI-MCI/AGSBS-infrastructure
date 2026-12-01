@@ -236,11 +236,11 @@ class LectureMetaData(dict):
                         except ValueError:
                             raise ConfigurationError(
                                 _(
-                                    f"Option {tag} "
-                                    "has invalid, non-numerical value of {value}"
-                                ),
+                                    "Option {tag} has invalid, non-numerical "
+                                    "value of {value}"
+                                ).format(tag=tag, value=value),
                                 self.__path,
-                            )
+                            ) from None
                     try:
                         self[key] = value
                     except IndexError:
@@ -356,13 +356,15 @@ class ConfFactory:
             if os.path.exists(conf_path):
                 self._instances[conf_path].read()
         except UnicodeDecodeError:
-            raise ValueError(_(f"{conf_path}: File must be encoded in UTF-8"))
+            raise ValueError(
+                _("{path}: File must be encoded in UTF-8").format(path=conf_path)
+            ) from None
         except ET.ParseError as e:
             raise ConfigurationError(
                 _("Configuration errorneous: ") + str(e),
                 conf_path,
                 e.position[0],
-            )
+            ) from None
         return self._instances[conf_path]
 
     def get_conf_instance_safe(self, path):
@@ -475,11 +477,12 @@ class Translate:
         self.lang = "de"
 
     def set_language(self, lang):
+        """Select target language; reject unsupported ones."""
         if lang not in self.supported_languages:
             supported_languages = ", ".join(self.supported_languages)
             raise ValueError(
-                _(
-                    f"unsupported language {lang}; known languages: {supported_languages}"
+                _("unsupported language {lang}; known languages: {languages}").format(
+                    lang=lang, languages=supported_languages
                 )
             )
         self.lang = lang

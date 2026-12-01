@@ -43,11 +43,13 @@ PROCNAME = os.path.basename(sys.argv[0])
 MAGSBS.common.setup_i18n()
 
 MAIN_USAGE = (
-    _(f"{PROCNAME} <command> <options>")
+    _("{PROCNAME} <command> <options>").format(PROCNAME=PROCNAME)
     + "\n\n"
     + _("<command> determines which action to take.")
     + "\n"
-    + _("Use {PROCNAME} <command> -h for help on each command.")
+    + _("Use {PROCNAME} <command> -h for help on each command.").format(
+        PROCNAME=PROCNAME
+    )
     + "\n\n"
     + _("""Available commands are:
 

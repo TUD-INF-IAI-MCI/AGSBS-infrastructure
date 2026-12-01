@@ -69,7 +69,9 @@ class SubprocessError(MAGSBS_error):
             else command
         )
         cmd = self.command
-        self.message = _(f"error while running: {cmd}\n{message}")
+        self.message = (
+            _("error while running: {command}").format(command=cmd) + f"\n{message}"
+        )
         super().__init__(message)
         self.path = os.path.abspath(path)
         self.line = line
