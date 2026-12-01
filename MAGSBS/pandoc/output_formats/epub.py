@@ -173,7 +173,7 @@ class EpubConverter(OutputGenerator):
         return file_info
 
     def __generate_ast(self, file_info, path, document_cache=None):
-        """reads all files and generate one ast in correct order."""
+        """Read all files and merge them into one AST in lecture order."""
         ast = {}
         for key in self.LECTURE_ORDER:
             for entry in file_info[key]:
@@ -186,7 +186,7 @@ class EpubConverter(OutputGenerator):
                         json_ast,
                     )
                 except errors.MathError as err:
-                    EpubConverter.__handle_error(path, err)
+                    EpubConverter.__handle_error(entry["path"], err)
                 self.__apply_filters(
                     json_ast,
                     self.CHAPTER_CONTENT_FILTERS,

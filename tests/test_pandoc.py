@@ -230,6 +230,30 @@ class test_EPUBConverter(unittest.TestCase):
         self.assertTrue("span.smallcaps" in css)
         self.assertTrue("font-variant: small-caps" in css)
 
+    def test_that_formula_errors_point_to_chapter_file(self):
+        """Report file and line of erroneous formula, not lecture root."""
+        chapter = os.path.join("k01", "k01.md")
+        os.mkdir("k01")
+        with open(chapter, "w", encoding="utf-8") as file:
+            file.write("# Title\n\nSome $x^2$ formula.\n")
+        h = get_epub_converter()
+        self.call_cleanup_on_me = h
+        error = errors.MathError("bad", "x^2", formula_count=1)
+        with (
+            unittest.mock.patch.object(
+                pandoc.output_formats.epub.EpubConverter,
+                "_EpubConverter__get_json_ast",
+                return_value={"blocks": []},
+            ),
+            unittest.mock.patch(
+                "MAGSBS.pandoc.contentfilter.convert_formulas", side_effect=error
+            ),
+            self.assertRaises(errors.MathError) as ctx,
+        ):
+            h.convert([chapter], path=self.tmpdir)
+        self.assertEqual(ctx.exception.path, chapter)
+        self.assertEqual(ctx.exception.line, 3)
+
     def test_conentfilter_link_converter(self):
         """ast contains a link: 'target.html#target_id'.
         It should get converted to 'ch003.xhtml#target_id'.
