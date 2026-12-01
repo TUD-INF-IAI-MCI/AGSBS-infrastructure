@@ -38,15 +38,15 @@ def dbg(*text):
 # pylint: disable=too-few-public-methods
 class Singleton:
     """A non-thread-safe helper class to ease implementing singletons.
-This should be used as a decorator -- not a metaclass -- to the class that
-should be a singleton.
+    This should be used as a decorator -- not a metaclass -- to the class that
+    should be a singleton.
 
-The decorated class can define one `__init__` function that takes only the
-`self` argument. Other than that, there are no restrictions that apply to the
-decorated class.
+    The decorated class can define one `__init__` function that takes only the
+    `self` argument. Other than that, there are no restrictions that apply to the
+    decorated class.
 
-Limitations: The decorated class cannot be inherited from.
-"""
+    Limitations: The decorated class cannot be inherited from.
+    """
 
     def __init__(self, decorated):
         self._decorated = decorated
@@ -54,8 +54,9 @@ Limitations: The decorated class cannot be inherited from.
 
     def __call__(self):
         """Returns the singleton instance. Upon its first call, it creates a
-new instance of the decorated class and calls its `__init__` method.  On all
-subsequent calls, the already created instance is returned.  """
+        new instance of the decorated class and calls its `__init__` method.  On all
+        subsequent calls, the already created instance is returned.
+        """
         if not self._instance:
             self._instance = self._decorated()
         return self._instance
@@ -80,7 +81,8 @@ class WarningRegistry:
     """This globally available class gathers all warnings during the conversion
     process. They are gathered during the conversion process and can be
     retrieved at the end. If they are not requested, they will be displayed when
-    the program exits."""
+    the program exits.
+    """
 
     def __init__(self):
         self.__warnings = []  # lists are actually thread-safe regarding .append
@@ -102,7 +104,8 @@ class WarningRegistry:
 
 def flush_warnings():
     """Print all warnings to stderr which were gathered during execution and
-    have not been retrieved since."""
+    have not been retrieved since.
+    """
     registry = WarningRegistry()
     for warning in registry.get_warnings():
         sys.stderr.write(format_warning(warning))
@@ -121,7 +124,8 @@ def is_valid_file(path):
     """is_valid_file(path)
     Return True if file is a valid fiele as defined in the specifications (e.g.
     it's a chapter, etc.). `path` may be any path, including an absolute path or
-    None."""
+    None.
+    """
     if not path:
         return False
     path = os.path.basename(path)
@@ -139,7 +143,8 @@ def is_lecture_root(directory):
     Algorithm: if dir starts with a valid chapter prefix, it is obviously not.
     for all other cases, try to obtain a list of files and if _one_
     **directory** starts with a chapter prefix, it is a valid chapter root. As
-    an addition, a ".LectureMetaData.dcxml" will also mark a lecture root."""
+    an addition, a ".LectureMetaData.dcxml" will also mark a lecture root.
+    """
     directory = os.path.abspath(directory)
     # if cwd starts with a chapter prefix, it is no lecture root
     if is_valid_file(directory):

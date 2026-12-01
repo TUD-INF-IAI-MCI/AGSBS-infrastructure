@@ -1,6 +1,7 @@
 """Error classes to be used in the whole MAGSBS module. Ideally 90 % of all
 exceptions would be caught and re-raised (if applicable) with sensible
-contextual information."""
+contextual information.
+"""
 # vim: set expandtab sts=4 ts=4 sw=4:
 # This is free software, licensed under the LGPL v3. See the file "COPYING" for
 # details.
@@ -25,7 +26,8 @@ class MAGSBS_error(Exception):
     def to_json(self, **kwargs):
         """Convert error object to json with attributes message, line and path
         (if they exist). **kwargs can be used to include more keys in the
-        dictionary."""
+        dictionary.
+        """
         data = collections.OrderedDict()
         if self.path:
             data["path"] = self.path
@@ -99,7 +101,8 @@ class ConfigurationError(MAGSBS_error):
 class StructuralError(MAGSBS_error):
     """StructuralError(msg, path)
     Structural errors like wrong file name endings, wrong directory structures,
-    etc."""
+    etc.
+    """
 
     def __init__(self, msg, path):
         self.message = msg
@@ -115,7 +118,8 @@ class FormattingError(MAGSBS_error):
     """FormattingError(msg, excerpt, path=None)
     Report formatting error. It is adviced to provide a path, but it is not
     mandatory. The `excerpt` is used to show an example of where the formatting
-    error occurred."""
+    error occurred.
+    """
 
     def __init__(self, msg, excerpt, path=None, line=None):
         self.excerpt = excerpt

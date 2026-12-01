@@ -1,7 +1,8 @@
 # vim:set expandtab sts=4 sw=4 ts=4 ft=python tw=0:
 """All mistake checkers regarding LaTeX, especially LaTeX equations, go in
 here. Please note that they are also applied to *.md-files, since LaTeX can be
-embedded there as well."""
+embedded there as well.
+"""
 
 import re
 
@@ -10,7 +11,8 @@ from .meta import FormulaMistake, Mistake, MistakeType, OnelinerMistake
 
 class CasesSqueezedOnOneLine(FormulaMistake):
     r"""\begin{cases} ... lots of stuff \end{cases} is hard to read. There
-    should be actual line breaks after \\\\."""
+    should be actual line breaks after \\\\.
+    """
 
     def __init__(self):
         super().__init__()
@@ -34,7 +36,8 @@ class CasesSqueezedOnOneLine(FormulaMistake):
 
 class LaTeXMatricesShouldBeConstructeedUsingPmatrix(FormulaMistake):
     """There are various ways to make matrices hard to read. Spot and report
-    them."""
+    them.
+    """
 
     PATTERN = re.compile(r".*(\\left|\\big|\\Big)(\(|\{).*?begin{(array|matrix)")
 
@@ -77,7 +80,9 @@ class LaTeXMatricesShouldHaveLineBreaks(FormulaMistake):
 
 class LaTeXUmlautsUsed(FormulaMistake):
     r"""Some people tend to use \"a etc. to display umlauts. That is hard to
-    read. Currently, only German umlauts are  considered."""
+    read. Currently, only German umlauts are  considered.
+    """
+
     UMLAUTS = [
         '\\"a',
         '{"a}',
@@ -112,7 +117,8 @@ class LaTeXUmlautsUsed(FormulaMistake):
 class DisplayMathShouldNotBeUsedWithinAParagraph(OnelinerMistake):
     """DisplayMath should not be used within a paragraph. That is against the
     idea of displaymath and will additionally result in incorrect
-    formatting."""
+    formatting.
+    """
 
     PATTERN = re.compile(r"^.*?(\w+\s*\$\$.*\$\$|\$\$.*?\$\$\s*\w+).*")
 
@@ -135,7 +141,8 @@ class DisplayMathShouldNotBeUsedWithinAParagraph(OnelinerMistake):
 
 class SpacingInFormulaShouldBeDoneWithQuad(FormulaMistake):
     r"""Some people tend to use `\ \ \ \ ...` to format a bigger space within
-    an equation. This is hard to read and hence \quad should be used."""
+    an equation. This is hard to read and hence \quad should be used.
+    """
 
     def worker(self, *args):
         for (line, pos), formula in args[0].items():
@@ -153,6 +160,7 @@ class SpacingInFormulaShouldBeDoneWithQuad(FormulaMistake):
 
 class UseProperCommandsForMathOperatorsAndFunctions(FormulaMistake):
     r"""\min, \max, ... should be marked up correctly."""
+
     OPSANDFUNCS = tuple(
         re.compile(r"\b%s\b" % op) for op in ("sin", "cos", "max", "min", "tan")
     )
@@ -184,7 +192,8 @@ class UseProperCommandsForMathOperatorsAndFunctions(FormulaMistake):
 class FreeStandingFormulasShouldBeDisplaymath(Mistake):
     """This checker checks whether some formula was set with inline maths on a
     paragraph, but since it's a free standing one, should be rather formatted
-    as display maths."""
+    as display maths.
+    """
 
     mistake_tyke = MistakeType.full_file
     START = re.compile(r"^\s*\$(?!\$).+")

@@ -106,7 +106,8 @@ class TextFormatter(matuc_impl.OutputFormatter):
     def format_recursive(self, obj, indent):
         """Format a JSON-alike structure (dicts and lists containing dicts,
         lists, strings or integers) to a nice and structured text
-        version."""
+        version.
+        """
         if not obj:
             return []
         elif isinstance(obj, (str, bool, float, int)):
@@ -163,7 +164,8 @@ class TextFormatter(matuc_impl.OutputFormatter):
 
     def clear(self):
         """Clear the screen. There is no easy cross-platform way, so try to use
-        cls/clear."""
+        cls/clear.
+        """
         if sys.platform.startswith("win"):
             os.system("cmd /c cls")
         elif shutil.which("clear"):

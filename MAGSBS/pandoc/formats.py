@@ -44,29 +44,31 @@ class OutputFormat(enum.Enum):
 
     def get_file_extension(self):
         """Get file extension for format.
-        For current formats it is the value."""
+        For current formats it is the value.
+        """
         return self.value
 
 
 class OutputGenerator:
     """Base class for document output generators. The actual conversion doesn't
-take place in this class. The conversion method receives a Pandoc (JSON) AST and
-transforms it, as required. The transformed AST is returned.
-Each child class should have constants called FILE_EXTENSION and
-PANDOC_FORMAT_NAME (used for the file extension and the -t pandoc command line
-flag).
+    take place in this class. The conversion method receives a Pandoc (JSON) AST and
+    transforms it, as required. The transformed AST is returned.
+    Each child class should have constants called FILE_EXTENSION and
+    PANDOC_FORMAT_NAME (used for the file extension and the -t pandoc command line
+    flag).
 
-General usage:
->>> gen = MyGenerator(pandoc_ast, language)
-# method for child classes to implement (optional) things like template creation
->>> gen.setup() # set up, if required (always called)
-# convert json of document and write it to basefilename + '.' + format; may
-# raise SubprocessError; the JSON is the Pandoc AST (intermediate file format)
->>> if gen.needs_update(path):
-'''    ast = gen.convert(ast, path)
-# clean up, e.g. deletion of templates. Should be executed even if gen.convert()
-# threw an error
-gen.cleanup()."""
+    General usage:
+    >>> gen = MyGenerator(pandoc_ast, language)
+    # method for child classes to implement (optional) things like template creation
+    >>> gen.setup() # set up, if required (always called)
+    # convert json of document and write it to basefilename + '.' + format; may
+    # raise SubprocessError; the JSON is the Pandoc AST (intermediate file format)
+    >>> if gen.needs_update(path):
+    '''    ast = gen.convert(ast, path)
+    # clean up, e.g. deletion of templates. Should be executed even if gen.convert()
+    # threw an error
+    gen.cleanup().
+    """
 
     FILE_EXTENSION = "None"
     PANDOC_FORMAT_NAME = "plain"
@@ -96,7 +98,8 @@ gen.cleanup()."""
     def convert(self, files, **kwargs):
         """Convert given files using Pandoc.
         files: Pandoc JSON AST (dictionaries)
-        kwargs: filter specific arguments"""
+        kwargs: filter specific arguments
+        """
         pass
 
     def cleanup(self):
@@ -105,7 +108,8 @@ gen.cleanup()."""
     def needs_update(self, path):
         """Returns True, if the given file needs to be converted again. If i.e.
         the output file is newer than the input (MarkDown) file, no conversion
-        is necessary."""
+        is necessary.
+        """
         raise NotImplementedError()
 
     def set_profile(self, profile):
@@ -119,7 +123,8 @@ def execute(args, stdin=None, cwd=None):
     """Convenience wrapper to subprocess.Popen). It'll append the process' stderr
     to the message from the raised exception. Returned is the unicode stdout
     output of the program. If stdin=some_value, a pipe to the child is opened
-    and the argument passed."""
+    and the argument passed.
+    """
     text = None
     proc = None
     text = None
@@ -171,7 +176,8 @@ def __handle_gladtex_error(error, file_path, dirname):
     """Retrieve formula position from GladTeX' error output, match it
     against the formula of the Markdown document and report it to the
     user.
-    Note: file_path is relative to dirname, so both is required."""
+    Note: file_path is relative to dirname, so both is required.
+    """
     file_path = os.path.join(dirname, file_path)  # full path is better
     try:
         details = dict(

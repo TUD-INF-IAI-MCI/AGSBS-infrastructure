@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """This file provides a matuc interface with solely JSON output. It imports
-matuc and alters the OutputFormatter to print JSON."""
+matuc and alters the OutputFormatter to print JSON.
+"""
 # This is free software, licensed under the LGPL v3. See the file "COPYING" for
 # details.
 #

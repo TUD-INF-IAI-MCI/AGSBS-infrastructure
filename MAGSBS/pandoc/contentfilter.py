@@ -7,7 +7,8 @@
 To convert lecture material and books taillored to our requirements, content
 filters have been written, stored in this module. A content filter is a function
 (or program) working on the abstract document representation of a Pandoc
-document and extracting, removing or alterint the AST."""
+document and extracting, removing or alterint the AST.
+"""
 
 import json
 import os
@@ -28,7 +29,8 @@ html = lambda text: pandocfilters.RawBlock("html", text)
 # pylint: disable=inconsistent-return-statements
 def page_number_extractor(key, value, fmt, meta):
     """Scan all paragraphs for those starting with || to parse it for page
-    numbering information."""
+    numbering information.
+    """
     if not (fmt == "html" or fmt == "html5" or fmt == "epub"):
         return
     if key == "Para" and value:
@@ -58,7 +60,8 @@ def page_number_extractor(key, value, fmt, meta):
 
 def html_link_converter(key, value, fmt, meta, modify_ast=True):
     """Change file extension of links from .md to .html to make the linking more
-    format-independent."""
+    format-independent.
+    """
     if not (fmt == "html" or fmt == "html5"):
         return
     if key == "Link" and value:
@@ -79,7 +82,8 @@ def epub_link_converter(key, value, fmt, meta, modify_ast=True):
     meta stores all link IDs so it's possible to add the back links correctly.
     meta structure: { 'chapter': int, 'ids': dict }
     the 'ids' dict contains the ids of the links as key and
-    the chapter as key"""
+    the chapter as key
+    """
     if fmt != "epub" or not value:
         return
     if key == "Link":
@@ -102,7 +106,8 @@ def epub_convert_header_ids(key, value, fmt, url_prefix, modify_ast=True):
     """Prepends all header IDs with the chapter number and updates all links
     to images with the image_ prefix.
     Header: e.g. 'header_id' -> 'k02_header_id'
-    Image: e.g. 'image_id' -> 'image_k02_image_id'"""
+    Image: e.g. 'image_id' -> 'image_k02_image_id'
+    """
     if fmt != "epub" or not value:
         return
     # prepend all header IDs with the chapter
@@ -136,7 +141,8 @@ def epub_convert_image_header_ids(key, value, fmt, meta, modify_ast=True):
 
 def epub_remove_images_from_toc(key, value, fmt, meta):
     """Converts all headers to be just paragraphs so that images are not
-    added to toc."""
+    added to toc.
+    """
     if fmt != "epub":
         return
     # convert all headres to raw blocks
@@ -182,7 +188,8 @@ def epub_update_image_location(key, value, fmt, url_prefix, modify_ast=True):
     that pandoc can find and add them correctly for epub.
     E.g:
     before: bilder/image.png
-    after: k02/bilder/image.png"""
+    after: k02/bilder/image.png
+    """
     if fmt != "epub":
         return
     if key == "Image" and value:
@@ -194,7 +201,8 @@ def epub_update_image_location(key, value, fmt, url_prefix, modify_ast=True):
 
 def epub_create_back_link_ids(key, value, fmt, meta, modify_ast=True):
     """Adds an id with the suffix _back to each link to be used as anchor for
-    possible back links."""
+    possible back links.
+    """
     if fmt != "epub" or not value:
         return
     # add an id to all relative links to jump back to
@@ -219,7 +227,8 @@ def epub_create_back_links(key, value, fmt, meta):
     meta stores all link IDs so it's possible to add the back links correctly.
     meta structure: { 'chapter': int, 'ids': dict }
     the 'ids' dict contains the ids of the links as key and
-    the chapter as key"""
+    the chapter as key
+    """
     if fmt != "epub":
         return
     # header from image descriptions are within a RawBlock
@@ -263,7 +272,8 @@ def epub_collect_ids(key, value, fmt, meta):
     """Collects IDs of all headers and links and stores them into meta['ids']
     meta structure: { 'chapter': int, 'ids': dict }
     the 'ids' dict contains the ids of the links as key and
-    the chapter as key"""
+    the chapter as key
+    """
     if fmt != "epub" or not value:
         return
     # if header level is 1 a new chapter is created for epub. It is needed
@@ -391,7 +401,8 @@ def convert_formulas(conversion_file, img_dir, ast):
     path to the image directory name and will be in the same directory as the
     file under conversion.
     Example, cwd="some project root":
-    >>> convert_formulas('k01/k01.md', 'bilder', my_ast)"""
+    >>> convert_formulas('k01/k01.md', 'bilder', my_ast)
+    """
     formulas = gleetex.pandoc.extract_formulas(ast)
     base_path = os.path.dirname(conversion_file)
     conv = gleetex.cachedconverter.CachedConverter(

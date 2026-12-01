@@ -28,7 +28,8 @@ def find_links_in_markdown(text, init_lineno=1, init_position=1):
     this function.
     Note: This function assumes that markdown references are correctly
     structured according to the rules specified in pandoc manual, available at
-    https://pandoc.org/MANUAL.html#links """
+    https://pandoc.org/MANUAL.html#links
+    """
     output = []
     lineno = init_lineno  # number of lines that were examined
     position = init_position  # position on line
@@ -91,7 +92,8 @@ def find_links_in_markdown(text, init_lineno=1, init_position=1):
 def extract_link(text):
     """This function extracts the reference itself from the input text.
     Parameter text should contain opening square bracket.
-    Then it is resolved and new instance of Reference class is returned. """
+    Then it is resolved and new instance of Reference class is returned.
+    """
     if "[" not in text:
         raise ValueError('Text for extracting link must contain "[".')
     index = text.find("[")
@@ -167,7 +169,8 @@ def detect_image_footnote(text, index):
     square bracket. Footnote has the "^" sign right after opening square
     bracket. Function returns a tuple of two boolean values, first is True
     if text in brackets represents an image (False otherwise), second is True
-    if it represents a footnote (False otherwise). """
+    if it represents a footnote (False otherwise).
+    """
     if index > 1:
         is_image = text[0] != "\\" and text[1] == "!"
     elif index > 0:
@@ -186,7 +189,8 @@ def get_text_inside_brackets(text):
     brackets should be same. Escaped brackets are ignored. Only opening square
     brackets or parentheses are allowed as a opening character. Function
     returns double - first part contains number of processed characters,
-    the second one contains extracted text. """
+    the second one contains extracted text.
+    """
     if not text or text[0] not in {"(", "["}:
         return None
 
@@ -215,7 +219,8 @@ def get_text_inside_brackets(text):
 def is_todo_or_empty(reference):
     """This methods returns True if the implicit reference represents
     todo list in markdown format (i.e. in format [ ] or [x]) or identifier
-    is empty, False otherwise."""
+    is empty, False otherwise.
+    """
     return (
         reference.type == Reference.Type.IMPLICIT
         and not reference.link
@@ -227,5 +232,6 @@ def get_html_elements_identifiers(document):
     """Returns a set of ids (of html elements) in a markdown document. Only
     elements allowed in matuc are processed (currently div, span, hr elements).
     Note: When other type of element(s) are allowed, the IDS_REGEX constant
-    has to be updated. """
+    has to be updated.
+    """
     return set(IDS_REGEX.findall(document))

@@ -70,7 +70,8 @@ class LevelOneHeading(Mistake):
 class ItemizeIsParagraph(Mistake):
     """Go through each paragraph and check whether a line is a valid item for
     an itemize environment. If Ignore first and last line of course. If it is,
-    check whether first and last line are valid, else return error."""
+    check whether first and last line are valid, else return error.
+    """
 
     mistake_type = MistakeType.full_file
 
@@ -89,7 +90,8 @@ class ItemizeIsParagraph(Mistake):
     def worker(self, *args):
         """Only mark this as an error, when more than two itemize signs have
         been found at the beginning of a line, so that e.g. a dash which is ust
-        in a text is not recognized as an itemize environment."""
+        in a text is not recognized as an itemize environment.
+        """
         is_item = lambda line: bool(self._itemize_pattern.search(line))
         for start_line, paragraph in args[0].items():
             if not paragraph:
@@ -116,7 +118,8 @@ class ItemizeIsParagraph(Mistake):
 
 class PageNumberWordIsMispelled(Mistake):
     """Sometimes small typos are made when marking a new page. That breaks
-indexing of page numbers."""
+    indexing of page numbers.
+    """
 
     mistake_type = MistakeType.pagenumbers
 
@@ -181,8 +184,9 @@ class UniformPagestrings(Mistake):
 
 class TooManyHeadings(Mistake):
     """Are there too many headings of the same level in a directory next to each
-other? E.g. 40 headings level 2. The number can be controled using
-self.threshold."""
+    other? E.g. 40 headings level 2. The number can be controled using
+    self.threshold.
+    """
 
     mistake_type = MistakeType.headings_dir
 
@@ -221,7 +225,8 @@ self.threshold."""
 class ForgottenNumberInPageNumber(Mistake):
     """This is not a oneliner, because it is more efficient to go though all
     paragraphs and check for paragraphs with length 1 instead of iterating
-    through *all* lines."""
+    through *all* lines.
+    """
 
     mistake_type = MistakeType.full_file
     PAGE_IDENTIFICATION = re.compile(r"^\|\|\s+-\s+\w+\s+(.*?)\s*-\s*$")
@@ -255,7 +260,8 @@ class ForgottenNumberInPageNumber(Mistake):
 
 class PageNumbersWithoutDashes(Mistake):
     """Page number should look like "|| - page 8 -", people sometimes write
-"|| page 8"."""
+    "|| page 8".
+    """
 
     mistake_type = MistakeType.full_file
 
@@ -356,7 +362,9 @@ class ParagraphMayNotEndOnBackslash(Mistake):
 
         -   item one
         -   item two
-        ~~~~"""
+        ~~~~
+    """
+
     mistake_type = MistakeType.full_file
 
     def worker(self, *args):
@@ -406,8 +414,8 @@ class TextInItemizeShouldntStartWithItemizeCharacter(Mistake):
             -   item 2
             - + much more items
 
-This will lead to Pandoc identifying these as sublists.
-"""
+    This will lead to Pandoc identifying these as sublists.
+    """
 
     mistake_type = MistakeType.full_file
 
@@ -512,7 +520,8 @@ class BrokenImageLinksAreDetected(OnelinerMistake):
 class HyphensFromJustifiedTextWereRemoved(Mistake):
     """When copy-pasting text from i.e. PDFs, it is easy to forget to remove
     the hyphenation at the end of the line. This checker attempts to warn in
-    the obvious cases."""
+    the obvious cases.
+    """
 
     HYPHENS = ["-", "\xad"]
     mistake_type = MistakeType.full_file

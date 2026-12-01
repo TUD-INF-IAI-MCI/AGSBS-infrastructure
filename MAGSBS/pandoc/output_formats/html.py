@@ -211,7 +211,8 @@ class HtmlConverter(OutputGenerator):
         files in the lecture. The list of files within a lecture is required to
         build navigation links.
         This function also inserts a page navigation bar to navigate between
-        chapters and the table of contents."""
+        chapters and the table of contents.
+        """
         # only convert if output file is newer than input file
         if not self.needs_update(path):
             return
@@ -326,7 +327,8 @@ class HtmlConverter(OutputGenerator):
     def __apply_filters(self, json_ast, file_path):
         """Process MAGSBS-specific markdown extensions using Pandoc filters.
         `file_path` is relative to the current directory and points to the file being
-        converted."""
+        converted.
+        """
         try:
             filter_ = None
             fmt = self.PANDOC_FORMAT_NAME
@@ -357,7 +359,8 @@ class HtmlConverter(OutputGenerator):
         page numbers must have the format of mparser.extract_page_numbers_from.
         `conf=` should not be used, it is intended for testing purposes.
         Returned is a tuple with the start and the end navigation bar. The
-        navigation bar itself is a string."""
+        navigation bar itself is a string.
+        """
         if not os.path.exists(file_path):
             raise errors.StructuralError("File doesn't exist", file_path)
         if not file_cache:

@@ -14,7 +14,8 @@ def parse_hashed_headings(text):
     """For markdown headings starting with #, return level and text as tuple.
     Example:
     >>>> parse_hashed_headings("### foo bar")
-    (3, 'foo bar')"""
+    (3, 'foo bar')
+    """
     level = 0
     while text.startswith("#"):
         level += 1
@@ -123,7 +124,8 @@ def extract_headings(path, paragraphs, remove_duplicates=True):
     The difference to extract_headings_from_par is that it'll annotate the
     chapter number form the given path.
     If remove_duplicates is true, headings with same name will be ignored and
-    only the first kept."""
+    only the first kept.
+    """
     headings = []
     chapter_number = datastructures.extract_chapter_number(path)
     for heading in extract_headings_from_par(

@@ -49,7 +49,8 @@ class SetUp:
     def check_for_command(self, cmd, debian_pkg, install_otherwise, silent=False):
         """Check whether given command exists and give instruction how to
         install, if not found. If silent=True, no messages are printed and
-        True/False is returned."""
+        True/False is returned.
+        """
         if shutil.which(cmd):
             return True
         else:
@@ -169,7 +170,8 @@ def clean():
 
 def get_size(directory):
     """Return the size of a directory by recursively querying the size of all
-    files in it."""
+    files in it.
+    """
     size = 0
     for path, _, files in os.walk(directory):
         for file in files:
@@ -179,7 +181,8 @@ def get_size(directory):
 
 def update_installer_info(filename, version, total_size_kb):
     """Update fields in the installer nsi script like size and version
-    number."""
+    number.
+    """
     vlist = tuple(version.version)
     data = []
     with open(filename, encoding="utf-8") as file:
@@ -201,7 +204,8 @@ def update_installer_info(filename, version, total_size_kb):
 
 def compile_scripts(command, target):
     """Compile matuc using py2exe. Cross-compilation is determined by
-    `python_command` (either 'python' or 'wine python')."""
+    `python_command` (either 'python' or 'wine python').
+    """
     installer_src = path.dirname(path.abspath(__file__))
     mod_path = path.join(path.dirname(installer_src), "MAGSBS")
     import gleetex  # required for getting path to gleetex module

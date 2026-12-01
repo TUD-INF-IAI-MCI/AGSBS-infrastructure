@@ -31,7 +31,8 @@ def joined_line_iterator(lines):
     paragraph to retain the line number count.
 
     This method is useful for Mistkerl checkers so they don't need to bother
-    about line continuation"""
+    about line continuation
+    """
     has_next = True
     myiter = iter(lines)
     lines_to_insert = 0
@@ -71,14 +72,14 @@ def joined_line_iterator(lines):
 
 def file2paragraphs(lines, join_lines=False):
     """
-file2paragraphs(lines, last_line=0, join_lines=False)
+    file2paragraphs(lines, last_line=0, join_lines=False)
 
-Return a dictionary mapping from line numbers (where paragraph started) to a
-paragraph. The paragraph itself is a list of lines, not ending on\\n. The
-parameter must  be iterable, so can be a file object or a list of lines. It can
-be a string, in this case it's split on \\n.
-If join_lines is set, lines ending on \\ will we joined with the next one.
-"""
+    Return a dictionary mapping from line numbers (where paragraph started) to a
+    paragraph. The paragraph itself is a list of lines, not ending on\\n. The
+    parameter must  be iterable, so can be a file object or a list of lines. It can
+    be a string, in this case it's split on \\n.
+    If join_lines is set, lines ending on \\ will we joined with the next one.
+    """
     # pylint: disable=bad-reversed-sequence
     if isinstance(lines, str):
         lines = lines.split("\n")
@@ -111,7 +112,8 @@ def extract_page_numbers(path, ignore_after_lnum=-1):
     If ignore_after_lnum is passed, all line numbers after this one are ignored.
     It is set to -1 by default.
     Returned is a list of page numbers. See extract_page_numbers_from_string for
-    the actual format."""
+    the actual format.
+    """
     with open(path, encoding="utf-8") as f:
         paragraphs = file2paragraphs(f.read())
         return extract_page_numbers_from_par(
@@ -130,7 +132,8 @@ def extract_page_numbers_from_par(
     3.  `regex=...`, specify a different regular expression to identify page
         numbers.
     Returned is  a list of page numbers. Each page number is a
-    datastructures.PageNumber."""
+    datastructures.PageNumber.
+    """
     numbers = []
     if not paragraphs:
         return []
@@ -211,7 +214,8 @@ def compute_position(text_before, accumulated_stringlength=1):
     1. Example:
     assert compute_position('') == 1
     assert compute_position('a\n', 1) == 1
-    assert compute_position('ab', 1) == 3"""
+    assert compute_position('ab', 1) == 3
+    """
     pos = text_before.rfind("\n")
     if (
         pos == -1
@@ -240,7 +244,8 @@ def parse_environments(document, indicator="$$", stripped_document=None, start_l
     The start_line argument tells this function to start counting the lines from
     the given number.
     This function does not work well with single-dollar (indicator='$') math
-    environments, see parse_single_dollar_formulas() for an explanation."""
+    environments, see parse_single_dollar_formulas() for an explanation.
+    """
     formulas = {}
     formula_started = False
     line_number = start_line
@@ -275,7 +280,8 @@ def parse_single_dollar_formulas(document, start_line=1):
 
         blubelidupp $formula$ and $ invalid
 
-    will yield {(1, 13): ...}."""
+    will yield {(1, 13): ...}.
+    """
     formulas = {}
     for lnum, line in enumerate(document.split("\n"), start_line):
         tokens = line.split("$")
@@ -302,7 +308,8 @@ def parse_single_dollar_formulas(document, start_line=1):
 def parse_formulas(paragraphs):
     """Parse all formulas from a document. Note: this function is rather costly,
     since it involves a lot of string operations.
-    Returned is an OrderedDict with formulas in the correct order."""
+    Returned is an OrderedDict with formulas in the correct order.
+    """
     formulas = {}
     for start_lnum, paragraph in paragraphs.items():
         paragraph = "\n".join(paragraph)

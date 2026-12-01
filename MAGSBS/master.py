@@ -13,14 +13,15 @@ from .config import MetaInfo
 
 class Master:
     """m =Master(path)
-m.run()
+    m.run()
 
-Take a directory and perform breath-first search to find the first
-.lecture_meta_data.dcxml. In this depth, all directories are scanned for this
-file so that we actually have multiple roots (a forest). This is necessary for
-lectures containing e.g. lecture and exercise material.  For each root the
-navigation bar and the table of contents is generated; afterwards all MarkDown
-files are converted."""
+    Take a directory and perform breath-first search to find the first
+    .lecture_meta_data.dcxml. In this depth, all directories are scanned for this
+    file so that we actually have multiple roots (a forest). This is necessary for
+    lectures containing e.g. lecture and exercise material.  For each root the
+    navigation bar and the table of contents is generated; afterwards all MarkDown
+    files are converted.
+    """
 
     def __init__(self, path, profile, output_format):
         if os.path.exists(path):
@@ -69,7 +70,8 @@ files are converted."""
     def get_translation(self, word, path):
         """"Return a translation for a word for a given path.
         Different paths might have different language configurations. This
-        method loads the individual configuraiton."""
+        method loads the individual configuraiton.
+        """
         conf = config.ConfFactory().get_conf_instance(path)
         trans = config.Translate()
         trans.set_language(conf[MetaInfo.Language])
@@ -82,7 +84,8 @@ files are converted."""
 
         This function creates a navigation bar, the table of contents and
         converts all files. It will raise ConfigurationError when no
-        configuration has been found and there are MarkDown files."""
+        configuration has been found and there are MarkDown files.
+        """
         try:
             self._run()
         except errors.ConfigurationError as e:

@@ -12,7 +12,8 @@ It provides:
 
 The actual output is formatted and printed using scripts called matuc and
 matuc_js. They share *all* of the functionality of this module and just define a
-text and a JSON interface."""
+text and a JSON interface.
+"""
 # pylint: disable=invalid-name
 import argparse
 import collections
@@ -70,7 +71,8 @@ class OutputFormatter:
     value of that field will be printed without modification. The rest of this
     dictionary is ignored. Note: anything exporting to a JSON API must convert
     this special case of {'verbatim': 'something'} into 'something'. to be
-    compliant with the JSON API specification."""
+    compliant with the JSON API specification.
+    """
 
     __metaclass__ = ABCMeta
 
@@ -85,14 +87,16 @@ class OutputFormatter:
 
     def get_warnings(self):
         """Simple wrapper to retrieve all warnings registered. Flushes the list
-        afterwards."""
+        afterwards.
+        """
         return MAGSBS.common.WarningRegistry().get_warnings()
 
     @abstractmethod
     def emit_error(self, error):
         """Emit an error. All child classes must write the warnings present as
         well. Error can either be a string or a proper error object as specified
-        in the JSON API."""
+        in the JSON API.
+        """
         pass
 
     @abstractmethod
@@ -102,19 +106,22 @@ class OutputFormatter:
     @abstractmethod
     def clear(self):
         """Depending on the output formatter, this method will clear the
-        underlying stream or a tty or simply do nothing."""
+        underlying stream or a tty or simply do nothing.
+        """
 
     @abstractmethod
     def emit_usage(self, usage, error=None):
         """Emit program usage and an optional error (in case i.e. an argument
-        was supplied incorrectly. Both have to be of type string."""
+        was supplied incorrectly. Both have to be of type string.
+        """
         pass
 
 
 class HelpfulParser(argparse.ArgumentParser):
     """Unlike the super class, this arg parse instance will print the error it
     encountered as well as the complete usage of the program. It will also
-    redirect the usage to a output formatter."""
+    redirect the usage to a output formatter.
+    """
 
     def __init__(self, name, output_formatter, description=None):
         self.formatter = output_formatter
@@ -195,7 +202,7 @@ class main:
             sys.exit(ret)
 
     def handle_toc(self, cmd, args):
-        "Table Of Contents"
+        """Table Of Contents"""
         parser = HelpfulParser(
             cmd, self.output_formatter, description=_("Generate table of contents."),
         )
@@ -635,7 +642,8 @@ sub-directory configurations or initialization of a new project."""
         """Return a new page number (roman and arabic supported).
         The new page number is generated using it's predecessors. It both
         respects the numbering from the predecessor, as also the format (roman
-        or arabic)."""
+        or arabic).
+        """
         parser = HelpfulParser(
             cmd,
             self.output_formatter,
@@ -805,7 +813,8 @@ def insert_line(lines, line_number, line):
     """This function allows the insertion of a line into a list of lines. It
     will take care that the line is inserted as a last element, if the index is
     great than the length of the list. If the line exists, it will take care of
-    inserting empty lines('') so that the line is a paragraph on its own."""
+    inserting empty lines('') so that the line is a paragraph on its own.
+    """
     # this function has been outsourced to make handle_addpnum more readable
     if line_number < 1:
         raise ValueError("line numbers count from one")

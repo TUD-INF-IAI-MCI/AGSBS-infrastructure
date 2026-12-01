@@ -57,7 +57,8 @@ PAGENUMBERING_PATTERN = re.compile(
 # pylint: disable=inconsistent-return-statements,protected-access
 def get_semester():
     """Guess the current semester from the current time. Semesters are based on
-    the German university system."""
+    the German university system.
+    """
     month = datetime.datetime.now().month
     year = datetime.datetime.now().year
     if month < 3 or month >= 9:
@@ -69,7 +70,8 @@ def get_semester():
 def get_lnum_of_tag(path, tag):
     """Find (xml) `tag` in `path` and return its line number. This function
     assumes one tag per line, as it is written by the LectureMetaData.write()
-    method."""
+    method.
+    """
     tag = tag.replace("{http://purl.org/dc/elements/1.1}", "").replace(
         "{http://elvis.inf.tu-dresden.de}", "MAGSBS:"
     )
@@ -99,26 +101,26 @@ class MetaInfo(enum.Enum):
 
 class LectureMetaData(dict):
     """The lecture conversion needs meta data which is then embedded into the HTML
-document. Those fields are e.g. source, editor, etc.
+    document. Those fields are e.g. source, editor, etc.
 
-This class provides a writer and also a reader for those files. A usage scenario
-could look like this:
+    This class provides a writer and also a reader for those files. A usage scenario
+    could look like this:
 
-l = LectureMetaData("directory")
-l.read()
-l[MetaInfo.Editor] = 'Max Mustermann'
-l.write()
+    l = LectureMetaData("directory")
+    l.read()
+    l[MetaInfo.Editor] = 'Max Mustermann'
+    l.write()
 
-In the directory "directory", this class looks for a configuration file with
-meta data. It is read. If none is present, this class will silently assume the
-default values.
+    In the directory "directory", this class looks for a configuration file with
+    meta data. It is read. If none is present, this class will silently assume the
+    default values.
 
-The class behaves like a dictionary, but only accepts keys of type MetaInfo.
+    The class behaves like a dictionary, but only accepts keys of type MetaInfo.
 
-Please note: you should not use this class, except if you can make sure that
-exactly one instance at a time exists for a given path. Use the ConfFactory
-instead.
-"""
+    Please note: you should not use this class, except if you can make sure that
+    exactly one instance at a time exists for a given path. Use the ConfFactory
+    instead.
+    """
 
     DEFAULTS = {
         MetaInfo.WorkingGroup: "AG SBS",
@@ -311,12 +313,12 @@ instead.
 @common.Singleton
 class ConfFactory:
     """
-Factory which returns the corresponding instance of a user configuration. They
-are however not thread-safe.
-The "corresponding" configuration (object) is selected using first the root
-configuration and then, if present, the corresponding subdirectory configuration
-(if in a subdirectory).
-"""
+    Factory which returns the corresponding instance of a user configuration. They
+    are however not thread-safe.
+    The "corresponding" configuration (object) is selected using first the root
+    configuration and then, if present, the corresponding subdirectory configuration
+    (if in a subdirectory).
+    """
 
     def __init__(self):
         self._instances = {}
@@ -328,7 +330,8 @@ configuration and then, if present, the corresponding subdirectory configuration
         If no configuration is found the method searches in the directories
         above, as long as it can determine whether it's still in the lecture.
         If no configuration is found, the default configuration object is
-        returned."""
+        returned.
+        """
         if path is None:
             raise ValueError("Path expected")
         if path == "":
@@ -361,7 +364,8 @@ configuration and then, if present, the corresponding subdirectory configuration
         """Same as get_conf_instance, but returns a default configuration object
         if configuration could not be read due to an underlying error. This
         method should be used with care, it might swallow errors. It is intended
-        to be used with the Mistkerl checkers."""
+        to be used with the Mistkerl checkers.
+        """
         try:
             return self.get_conf_instance(path)
         except (ET.ParseError, ConfigurationError, OSError, UnicodeDecodeError):
@@ -375,7 +379,8 @@ class Translate:
     print(_("translate me"))
 
     Custom translation class which can alter the language according to the set
-    language. set_language raises ValueError if the language is unknown."""
+    language. set_language raises ValueError if the language is unknown.
+    """
 
     supported_languages = ["de", "fr", "en"]
 

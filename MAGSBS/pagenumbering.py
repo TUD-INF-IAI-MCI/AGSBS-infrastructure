@@ -19,7 +19,8 @@ def add_page_number(path, line_number):
     page number at the specified line. It parses all page numbers until this
     line and then decides what the next number is and whether it is roman or
     arabic (depending on its predecessors).
-    It does not actually insert the new page number, but returns it, so that it can be inserted."""
+    It does not actually insert the new page number, but returns it, so that it can be inserted.
+    """
     with open(path, encoding="utf-8") as f:
         return add_page_number_from_str(f.read(), line_number, path)
 
@@ -32,7 +33,8 @@ def add_page_number_from_str(data, line_number, path=None):
     It does not actually insert the new page number, but returns it, so that it can be inserted.
     Passing a path to the file (or its parent directory) being processed is not
     mandatory, but strongly advised. It is used to load the lecture
-    configuration for localisation."""
+    configuration for localisation.
+    """
     paragraphs = mparser.file2paragraphs(data)
     pagenumbers = mparser.extract_page_numbers_from_par(
         paragraphs, ignore_after_lnum=line_number

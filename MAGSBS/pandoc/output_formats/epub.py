@@ -150,7 +150,8 @@ class EpubConverter(OutputGenerator):
     def __generate_file_structure(files):
         """generates a structure which makes it possible to convert everything
         in order.
-        The correct order is given by LECTURE_ORDER."""
+        The correct order is given by LECTURE_ORDER.
+        """
         # generate dict to handle files in correct order later
         file_info = {}
         for key in EpubConverter.LECTURE_ORDER:
@@ -222,7 +223,8 @@ class EpubConverter(OutputGenerator):
     # pylint: disable=too-many-locals
     def __convert_document(self, json_ast, path):
         """Convert an ast. It takes a converter which takes
-        actual care of the underlying format."""
+        actual care of the underlying format.
+        """
         if not json_ast:
             return  # skip empty asts
         # meta data which is used in more than one filter

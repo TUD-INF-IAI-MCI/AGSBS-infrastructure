@@ -227,7 +227,8 @@ class test_EPUBConverter(unittest.TestCase):
     def test_conentfilter_link_converter(self):
         """ast contains a link: 'target.html#target_id'.
         It should get converted to 'ch003.xhtml#target_id'.
-        meta contains the key 'target_id' with the chapter number '3' as value."""
+        meta contains the key 'target_id' with the chapter number '3' as value.
+        """
         ast = {
             "blocks": [
                 {"t": "Link", "c": [["", [], []], [], ["target.html#target_id", ""]],}
@@ -244,7 +245,8 @@ class test_EPUBConverter(unittest.TestCase):
         ast contains a header with the id: 'header_id'.
         It should get converted to 'k03_header_id'.
         ast contains an image link with the id: 'image_id'.
-        It should get converted to 'image_k03_image_id'."""
+        It should get converted to 'image_k03_image_id'.
+        """
         ast = {
             "blocks": [
                 {
@@ -286,7 +288,8 @@ class test_EPUBConverter(unittest.TestCase):
         '<p id=\\"header_id1\\" class=\\"header pagebreak\\" data-level=\\"1\\">Text</p>'.
         ast contains a header with the id: 'header_id2', Level 2 and text 'Text'.
         It should get converted to
-        '<p id=\\"header_id2\\" class=\\"header\\" data-level=\\"2\\">Text</p>'."""
+        '<p id=\\"header_id2\\" class=\\"header\\" data-level=\\"2\\">Text</p>'.
+        """
         ast = {
             "blocks": [
                 {
@@ -314,7 +317,8 @@ class test_EPUBConverter(unittest.TestCase):
     def test_conentfilter_update_image_location(self):
         """meta conatins 'k03' which is used as prefix for URI.
         ast contains a image with path: 'image.png'.
-        It should get converted to 'k03/image.png'."""
+        It should get converted to 'k03/image.png'.
+        """
         ast = {"blocks": [{"t": "Image", "c": [["", [], []], [], ["image.png", ""]]}]}
         meta = "k03"
         ast = pandocfilters.walk(
@@ -324,7 +328,8 @@ class test_EPUBConverter(unittest.TestCase):
 
     def test_conentfilter_create_back_link_ids(self):
         """ast contains a link with the id: 'target_id'.
-        It should get converted to 'target_id_back'."""
+        It should get converted to 'target_id_back'.
+        """
         ast = {
             "blocks": [
                 {"t": "Link", "c": [["", [], []], [], ["target.html#target_id", ""]],}
@@ -339,7 +344,8 @@ class test_EPUBConverter(unittest.TestCase):
         """meta contains the key 'image_id_back' with the chapter number '3' as value.
         ast contains a RawBlock which includes the id in a paragraph: 'image_id'.
         The paragraph should contain the backlink with the target 'image_id_back'
-        after the filter."""
+        after the filter.
+        """
         ast = {
             "blocks": [
                 {
@@ -363,7 +369,8 @@ class test_EPUBConverter(unittest.TestCase):
         """meta contains '{'chapter': 1, 'ids': {}}'.
         'chapter' in meta should be increased to 2.
         'ids' should contain '{'image_id': 1, 'header_id': 2, 'target_id': 2}'
-        after the filter."""
+        after the filter.
+        """
         ast = {
             "blocks": [
                 {

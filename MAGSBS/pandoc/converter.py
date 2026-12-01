@@ -25,7 +25,8 @@ ACTIVE_CONVERTERS = [HtmlConverter, EpubConverter]
 
 def get_lecture_root(some_file):
     """Return lecture root for a file or raise exception if it cannot be
-    determined."""
+    determined.
+    """
     path = os.path.abspath(some_file)
     if os.path.isfile(path):
         path = os.path.dirname(path)
@@ -43,8 +44,8 @@ def get_lecture_root(some_file):
 
 class Pandoc:
     """Abstract the translation by pandoc into a class which add meta-information
-to the output, handles errors and checks for the correct encoding.
-"""
+    to the output, handles errors and checks for the correct encoding.
+    """
 
     def __init__(self, conf=None, root_path=None, document_cache=None):
         self.converters = ACTIVE_CONVERTERS
@@ -112,7 +113,8 @@ to the output, handles errors and checks for the correct encoding.
     def convert_files(self, files):
         """converts a list of files. They should share all the meta data, except
         for the title. All files must be part of one lecture.
-        `files` can be either a cache object or a list of files to convert."""
+        `files` can be either a cache object or a list of files to convert.
+        """
         converter = None  # declare in outer scope for finally
         converter = self.get_formatter_for_format(self.__output_format.value)
         converter.set_meta_data(self.__meta_data)

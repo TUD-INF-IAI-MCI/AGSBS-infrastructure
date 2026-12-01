@@ -4,7 +4,8 @@
 # (c) 2015-2020 Sebastian Humenda <shumenda |at|gmx |dot| de>
 # ToDo: This file is pending a proper refactoring.
 """This file contains the classes necessary for the automated index
-generation."""
+generation.
+"""
 
 import collections
 import os
@@ -26,7 +27,8 @@ class HeadingIndexer:
     .md. Take headings of level 1 or 2 and add it to the index.
 
     Format of index: dict of lists: every filename is the key, the list of heading
-    [objects] is the value in the OrderedDict()."""
+    [objects] is the value in the OrderedDict().
+    """
 
     def __init__(self, path, document_cache=None):
         if not os.path.exists(path):
@@ -40,7 +42,8 @@ class HeadingIndexer:
 
     def walk(self):
         """walk()
-By calling the function, the actual index is build."""
+        By calling the function, the actual index is build.
+        """
         conf = config.ConfFactory().get_conf_instance_safe(self.__dir)
         if not conf[MetaInfo.GenerateToc]:
             return  # don't generate a TOC
@@ -61,7 +64,8 @@ By calling the function, the actual index is build."""
 
     def __retrieve_headings_from(self, path):
         """Retrieve headings from path and annotate them with 'unedited' if the
-        file was not edited yet."""
+        file was not edited yet.
+        """
         if self.__document_cache is not None:
             return self.__retrieve_headings_from_ast(path)
 
@@ -193,7 +197,8 @@ class ChapterNumberEnumerator:
     def register(self, heading):
         """Register heading for chapter number calculation.
         For this the heading object must provide the get_level and
-        get_chapter_number methods."""
+        get_chapter_number methods.
+        """
         if not hasattr(heading, "get_level") or not hasattr(
             heading, "get_chapter_number"
         ):
@@ -224,7 +229,8 @@ class ChapterNumberEnumerator:
 
     def get_heading_enumeration(self):
         """Return current number/enumeration as shown in table of contents.
-        The result is a list of integers representing the current heading."""
+        The result is a list of integers representing the current heading.
+        """
         chapter_number = self.__registered[:]
         # strip all 0's beginning from the right; this way leading 0's are kept
         while chapter_number and chapter_number[-1] == 0:
@@ -235,10 +241,11 @@ class ChapterNumberEnumerator:
 
 class TocFormatter:
     """TocFormatter(OrderedDict(), lang, depth=4, __appendix_prefix=False)
-Take the ordered dict produced by HeadingIndexer() and transform it
-to a markdown file containing the formatted table of contents. With the
-specified path, the TocFormatter is able to fetch the configuration to format
-the TOC corrrectly."""
+    Take the ordered dict produced by HeadingIndexer() and transform it
+    to a markdown file containing the formatted table of contents. With the
+    specified path, the TocFormatter is able to fetch the configuration to format
+    the TOC corrrectly.
+    """
 
     def __init__(self, index, path, file_extension="html"):
         self.__index = index
@@ -259,7 +266,8 @@ the TOC corrrectly."""
         """Walk through dictionary of file names and headings and create cache
         mapping from heading type to a list of headings. The list of headings
         contains 1) chapter number, 2) heading and 3) path to the file. In short
-        this method builds the tree of information required for the TOC."""
+        this method builds the tree of information required for the TOC.
+        """
         enumerators = {
             HeadingType.NORMAL: ChapterNumberEnumerator(),
             HeadingType.APPENDIX: ChapterNumberEnumerator(),
@@ -364,7 +372,8 @@ the TOC corrrectly."""
     def format_section(self, title, headings):
         """Format a section of the table of contents. Sections are i.e. appendix
         or preface. Title can be none to create a section without heading.
-        Returned is a list of chunks which can be joined to a string."""
+        Returned is a list of chunks which can be joined to a string.
+        """
         chunks = []
         if title:
             chunks = [title, "\n", "-" * len(title), "\n\n"]
@@ -380,7 +389,8 @@ the TOC corrrectly."""
     def __heading2toclink(self, chapter_number, heading, path):
         """Convert a heading to a link as required in a TOC.
         The enumerator object must provide a method called format_chap_number
-        yielding the formatted chapter number."""
+        yielding the formatted chapter number.
+        """
         prefix = ""
         if self.__appendix_prefix and heading.get_type() == HeadingType.APPENDIX:
             prefix = "A."

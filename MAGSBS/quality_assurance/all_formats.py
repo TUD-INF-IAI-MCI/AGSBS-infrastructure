@@ -41,7 +41,8 @@ class BrokenUmlautsFromPDFFiles(OnelinerMistake):
     This is because they are at times not saved as an actual umlaut, but rather
     as their respective Latin vowel with a special formatting directive to lift
     an accent or whatever above it. Flag those umlauts, if the editor didn't
-    convert them yet to proper umlauts."""
+    convert them yet to proper umlauts.
+    """
 
     def __init__(self):
         super().__init__()

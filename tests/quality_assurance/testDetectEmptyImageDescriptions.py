@@ -18,7 +18,8 @@ def make_headings(**headings):
         bilder -> k01/bilder.md.
     Directories and files are created. If the first item of the supplied list is
     a string, the file (as given by path) is created and populated with that
-    content."""
+    content.
+    """
     proper_headings = {}
     for path, headings in headings.items():
         if path.startswith("k"):
