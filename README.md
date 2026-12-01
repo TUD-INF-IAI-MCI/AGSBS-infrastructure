@@ -48,7 +48,7 @@ NOTE: Python package dependencies and console scripts are declared in
 `pyproject.toml`.
 The Python package dependencies are installed via `pyproject.toml`.
 AGSBS currently pins GladTeX/GleeTeX to upstream commit
-`990f6526873a135683fe75e84e754f3059e63b7e`, because the latest PyPI release
+`154677fd5328f3ba494d90edccb11fe8b7a5c104`, because the latest PyPI release
 does not provide the Pandoc API required by the current conversion pipeline.
 Pandoc and a LaTeX distribution still need to be installed separately on the
 system.
