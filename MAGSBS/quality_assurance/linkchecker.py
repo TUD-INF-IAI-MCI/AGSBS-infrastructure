@@ -288,9 +288,9 @@ class LinkChecker:
         """Checks whether the target file exists."""
         if not os.path.exists(file_path):
             e = ErrorMessage(
-                _(
-                    'The file "{}" given by the reference "{}" does not' " exist."
-                ).format(parsed_path, reference.id),
+                _('The file "{}" given by the reference "{}" does not exist.').format(
+                    parsed_path, reference.id
+                ),
                 reference.line_number,
                 reference.file_path,
             )
@@ -304,7 +304,7 @@ class LinkChecker:
         file_path_md = "{}.{}".format(os.path.splitext(file_path)[0], "md")
         if not os.path.exists(file_path_md):
             error_message = _(
-                'The source .md file for hypertext file "{}" ' "does not exist."
+                'The source .md file for hypertext file "{}" does not exist.'
             ).format(parsed_path)
             e = ErrorMessage(error_message, reference.line_number, reference.file_path)
             e.pos_on_line = reference.pos_on_line
@@ -330,7 +330,7 @@ class LinkChecker:
         if not parsed_url.path:
             e = ErrorMessage(
                 _(
-                    'A link is referencing the anchor "#{}" ' "which does not exist."
+                    'A link is referencing the anchor "#{}" which does not exist.'
                 ).format(parsed_url.fragment, path),
                 reference.line_number,
                 reference.file_path,

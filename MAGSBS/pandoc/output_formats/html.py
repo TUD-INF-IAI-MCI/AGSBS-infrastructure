@@ -1,4 +1,5 @@
 """HTML output format."""
+
 # vim: set expandtab sts=4 ts=4 sw=4:
 # This is free software, licensed under the LGPL v3. See the file "COPYING" for
 # details.
@@ -145,7 +146,10 @@ class HtmlConverter(OutputGenerator):
             frames.append(".frame.%s { border-color: %s; }" % (name, rgb))
             frames.append(
                 '.frame.%s:before { content: "%s: "; }'
-                % (name, start_with_caps(trans.get_translation("%s frame" % name)),)
+                % (
+                    name,
+                    start_with_caps(trans.get_translation("%s frame" % name)),
+                )
             )
             boxes.append(".box.%s { border-color: %s; }" % (name, rgb))
             boxes.append(
@@ -163,7 +167,7 @@ class HtmlConverter(OutputGenerator):
             )
         except KeyError as e:
             raise errors.ConfigurationError(
-                ("The key %s is missing in the " "configuration.") % e.args[0],
+                ("The key %s is missing in the configuration.") % e.args[0],
                 meta["path"],
             )
 
@@ -389,8 +393,7 @@ class HtmlConverter(OutputGenerator):
             if not isinstance(pnum, range):
                 pnum = (pnum,)
             return any(
-                num % conf[config.MetaInfo.PageNumberingGap] == 0
-                for num in pnum
+                num % conf[config.MetaInfo.PageNumberingGap] == 0 for num in pnum
             )
 
         page_numbers = [pnum for pnum in page_numbers if is_between_gaps(pnum.number)]

@@ -85,7 +85,7 @@ def check_page_numbering(pnums):
     if isinstance(first_num, range) and first_num.start >= first_num.stop:
         # Only allow increasing ranges; reverse range (one simple possible fix).
         start = first_num.stop
-        diff = first_num.start - first_num.stop    # `.start` >= `.stop`
+        diff = first_num.start - first_num.stop  # `.start` >= `.stop`
         erroneous.append((pnums[0], range(start, start + diff) if diff != 0 else start))
 
     for prev, cur in zip(pnums, pnums[1:]):
@@ -99,9 +99,9 @@ def check_page_numbering(pnums):
             # Override expectation with potentially more precise value.
             prev_num = erroneous[-1][1]
 
-        expected = (
-            prev_num.stop if isinstance(prev_num, range) else prev_num
-        ) + 1 * (not different_style)    # Only add one when style stays the same.
+        expected = (prev_num.stop if isinstance(prev_num, range) else prev_num) + 1 * (
+            not different_style
+        )  # Only add one when style stays the same.
 
         cur_num, cur_diff = (
             (cur.number.start, cur.number.stop - cur.number.start)
@@ -116,9 +116,11 @@ def check_page_numbering(pnums):
             # Different style, expected value and correct range.
             continue
 
-        erroneous.append((
-            cur,
-            range(expected, expected + cur_diff) if cur_diff != 0 else expected,
-        ))
+        erroneous.append(
+            (
+                cur,
+                range(expected, expected + cur_diff) if cur_diff != 0 else expected,
+            )
+        )
 
     return erroneous

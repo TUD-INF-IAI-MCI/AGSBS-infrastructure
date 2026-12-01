@@ -80,7 +80,12 @@ class TestDetectEmptyImageDescriptions(unittest.TestCase):
 
     def test_that_missing_descriptions_at_end_of_file_detected(self):
         h = make_headings(
-            bilder=["# ok\n##ok II\n\ndesc\n\n## ok III\n\n", (1, 1), (2, 2), (2, 6),]
+            bilder=[
+                "# ok\n##ok II\n\ndesc\n\n## ok III\n\n",
+                (1, 1),
+                (2, 2),
+                (2, 6),
+            ]
         )
         self.assertTrue(check(h))
 

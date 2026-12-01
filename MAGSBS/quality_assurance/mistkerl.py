@@ -244,7 +244,7 @@ class Mistkerl:
             except ET.ParseError as e:
                 pos = e.position
                 mistake = ErrorMessage(
-                    _("The configuration could not be read: " "{reason}").format(
+                    _("The configuration could not be read: {reason}").format(
                         e.args[0]
                     ),
                     pos[0],

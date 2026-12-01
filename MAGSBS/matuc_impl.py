@@ -14,6 +14,7 @@ The actual output is formatted and printed using scripts called matuc and
 matuc_js. They share *all* of the functionality of this module and just define a
 text and a JSON interface.
 """
+
 # pylint: disable=invalid-name
 import argparse
 import collections
@@ -41,10 +42,14 @@ PROCNAME = os.path.basename(sys.argv[0])
 # necessary for function '_'
 MAGSBS.common.setup_i18n()
 
-MAIN_USAGE = _(f"{PROCNAME} <command> <options>") + "\n\n" + \
-    _("<command> determines which action to take.") + "\n" + \
-    _("Use {PROCNAME} <command> -h for help on each command.") + "\n\n" + \
-_("""Available commands are:
+MAIN_USAGE = (
+    _(f"{PROCNAME} <command> <options>")
+    + "\n\n"
+    + _("<command> determines which action to take.")
+    + "\n"
+    + _("Use {PROCNAME} <command> -h for help on each command.")
+    + "\n\n"
+    + _("""Available commands are:
 
 addpnum         - generate new page number, relative to its predecessors
 conf            - set, init or update a configuration
@@ -56,7 +61,7 @@ new             - create new project structure
 mk              - invoke "mistkerl", a quality assurance helper
 toc             - generate table of contents
 version         - output program version
-"""
+""")
 )
 
 
@@ -204,7 +209,9 @@ class main:
     def handle_toc(self, cmd, args):
         """Table Of Contents"""
         parser = HelpfulParser(
-            cmd, self.output_formatter, description=_("Generate table of contents."),
+            cmd,
+            self.output_formatter,
+            description=_("Generate table of contents."),
         )
         parser.add_argument(
             "-o",
@@ -288,7 +295,7 @@ sub-directory configurations or initialization of a new project."""
         parser.add_argument(
             "-l",
             dest="LectureTitle",
-            help=_("set title of project (first heading level 1 by " "default)"),
+            help=_("set title of project (first heading level 1 by default)"),
             metavar="TITLE",
             default=None,
         )
@@ -385,7 +392,7 @@ sub-directory configurations or initialization of a new project."""
         parser.add_argument(
             "-f",
             dest="format",
-            help=_("select output format (html or epub, " "default html)"),
+            help=_("select output format (html or epub, default html)"),
             metavar="FMT",
             default=None,
         )
@@ -440,14 +447,14 @@ sub-directory configurations or initialization of a new project."""
             dest="outsource",
             action="store_true",
             default=False,
-            help=_("outsource image descriptions regardless of their " "length"),
+            help=_("outsource image descriptions regardless of their length"),
         )
         parser.add_argument(
             "-t",
             "--title",
             dest="title",
             default=None,
-            help=_("set title for outsourced images (mandatory if " "outsourced)"),
+            help=_("set title for outsourced images (mandatory if outsourced)"),
         )
         parser.add_argument("path", nargs="?", help="path to image file")
         options = parser.parse_args(args)
@@ -541,7 +548,7 @@ sub-directory configurations or initialization of a new project."""
             c = int(options.chapter_count)
         except ValueError:
             self.output_formatter.emit_error(
-                _("The number of chapters and " "appendix chapters must be integers.")
+                _("The number of chapters and appendix chapters must be integers.")
             )
             sys.exit(125)
         builder = MAGSBS.filesystem.InitLecture(options.directory, c, options.lang)
@@ -584,7 +591,9 @@ sub-directory configurations or initialization of a new project."""
             ),
         )
         parser.add_argument(
-            "input", nargs="?", help=_("specify file or directory to be checked"),
+            "input",
+            nargs="?",
+            help=_("specify file or directory to be checked"),
         )
         options = parser.parse_args(args)
 
@@ -662,9 +671,7 @@ sub-directory configurations or initialization of a new project."""
             dest="read_from_file",
             action="store_true",
             default=False,
-            help=_(
-                "read from specified path instead of " "reading from standard input"
-            ),
+            help=_("read from specified path instead of reading from standard input"),
         )
         parser.add_argument(
             "-F",
@@ -751,24 +758,20 @@ sub-directory configurations or initialization of a new project."""
             dest="file",
             metavar="FILE",
             default=None,
-            help=_(
-                "read from specified path instead of " "reading from standard input"
-            ),
+            help=_("read from specified path instead of reading from standard input"),
         )
         parser.add_argument(
             "-i",
             dest="in_place",
             action="store_true",
-            help=_(
-                "if -f is given, replace the page numbering in the " "file in-place"
-            ),
+            help=_("if -f is given, replace the page numbering in the file in-place"),
         )
 
         options = parser.parse_args(args)
 
         if options.in_place and not options.file:
             self.output_formatter.emit_error(
-                _("In-place modifications " "requested, but no file given.")
+                _("In-place modifications requested, but no file given.")
             )
             sys.exit(73)
 

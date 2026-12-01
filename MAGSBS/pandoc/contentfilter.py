@@ -26,6 +26,7 @@ from ..mparser import pnum_from_str
 
 html = lambda text: pandocfilters.RawBlock("html", text)
 
+
 # pylint: disable=inconsistent-return-statements
 def page_number_extractor(key, value, fmt, meta):
     """Scan all paragraphs for those starting with || to parse it for page
@@ -53,9 +54,7 @@ def page_number_extractor(key, value, fmt, meta):
                     return html(
                         f'<p class="pagebreak"><span id="p{pnum}">{text}</span></p>'
                     )
-                return html(
-                    f'<p><span id="p{pnum}">{text}</span></p>'
-                )
+                return html(f'<p><span id="p{pnum}">{text}</span></p>')
 
 
 def html_link_converter(key, value, fmt, meta, modify_ast=True):
@@ -260,7 +259,8 @@ def epub_create_back_links(key, value, fmt, meta):
         # id: 'image_id' -> back link: '#image_id_back'
         link = xml.createElement("a")
         link.setAttribute(
-            "href", "ch{:03d}.xhtml#{}".format(meta["ids"][anchor_id], anchor_id),
+            "href",
+            "ch{:03d}.xhtml#{}".format(meta["ids"][anchor_id], anchor_id),
         )
         text = xml.createTextNode(content.firstChild.toxml())
         link.appendChild(text)
@@ -339,7 +339,10 @@ def load_pandoc_ast(text):
     """Run pandoc on given document and return parsed JSON AST."""
     command = ["pandoc", "-f", "markdown", "-t", "json"]
     proc = subprocess.Popen(
-        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
     )
     data = proc.communicate(text.encode(sys.getdefaultencoding()))
     ret = proc.wait()

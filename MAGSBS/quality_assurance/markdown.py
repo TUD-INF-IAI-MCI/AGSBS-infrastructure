@@ -157,9 +157,7 @@ class UniformPagestrings(Mistake):
                 pagenum=first_pnum.identifier, another=later_pnum.identifier
             )
         else:
-            second = _(
-                'First "{pagenum}", but then "{another}" in ' '"{file}".'
-            ).format(
+            second = _('First "{pagenum}", but then "{another}" in "{file}".').format(
                 pagenum=first_pnum.identifier,
                 another=later_pnum.identifier,
                 file=later_fn,
@@ -311,10 +309,7 @@ class DoNotEmbedHtml(OnelinerMistake):
                 )
             else:
                 return self.error(
-                    _(
-                        "It is not allowed to use HTML tags, "
-                        "except for div and span."
-                    ),
+                    _("It is not allowed to use HTML tags, except for div and span."),
                     lnum=num,
                     pos=pos_on_line,
                 )
@@ -347,7 +342,7 @@ class HeadingsUseEitherUnderliningOrHashes(Mistake):
         for heading in args[0]:
             if heading.get_text().startswith("#"):
                 return self.error(
-                    _("The heading was underlined and also " "marked with #'s."),
+                    _("The heading was underlined and also marked with #'s."),
                     lnum=heading.get_line_number(),
                 )
 
@@ -606,5 +601,7 @@ class DetectEmptyImageDescriptions(Mistake):
                     break
             if not image_description_found:
                 return self.error(
-                    _("No image description provided."), lnum=start_line, path=path,
+                    _("No image description provided."),
+                    lnum=start_line,
+                    path=path,
                 )

@@ -15,7 +15,6 @@ def parse_formulas(doc):
 
 
 class test_mparser(unittest.TestCase):
-
     ##############################################################
     # extract_headings_from_par
     def test_that_an_underlined_h1_is_extracted(self):
@@ -46,7 +45,9 @@ class test_mparser(unittest.TestCase):
         self.assertEqual(len(pnums), 1, "exactly one page number is expected.")
         self.assertEqual(pnums[0].number, range(23, 56))
 
-    def test_that_more_than_one_pnum_is_parsed_and_line_numbers_are_correct(self,):
+    def test_that_more_than_one_pnum_is_parsed_and_line_numbers_are_correct(
+        self,
+    ):
         pars = collections.OrderedDict()
         pars[1] = ["|| - Seite 80 -"]
         pars[3] = ["|| Some text", "hopefully ignored"]
@@ -171,7 +172,9 @@ class test_mparser(unittest.TestCase):
     ############################################################################
     # tests for compute_position()
 
-    def test_that_position_for_formula_at_beginning_of_document_is_correct(self,):
+    def test_that_position_for_formula_at_beginning_of_document_is_correct(
+        self,
+    ):
         self.assertEqual(mp.compute_position(""), 1)
         self.assertEqual(mp.compute_position("", 1), 1)
 
@@ -204,7 +207,9 @@ class test_mparser(unittest.TestCase):
     def test_that_two_formulas_per_line_are_recognized(self):
         formulas = mp.parse_environments("Here is $$\\tau$$ and $$\\pi$$.")
         self.assertEqual(
-            len(formulas.keys()), 2, "expected two formulas, got " + repr(formulas),
+            len(formulas.keys()),
+            2,
+            "expected two formulas, got " + repr(formulas),
         )
         self.assertTrue("\\tau" in formulas.values())
         self.assertTrue("\\pi" in formulas.values())
@@ -469,12 +474,17 @@ class TestLinkParser(unittest.TestCase):
             'title](http://fsf.org "click here for a good time!").',
             "[Write me!](mailto:sam@green.eggs.ham)",
             "[I'm an inline link](https://www.google.com)",
-            "[I'm inline with title](https://www.google.com" ' "Google\'s Homepage")',
+            "[I'm inline with title](https://www.google.com \"Google's Homepage\")",
         ]
         test_outputs = [
             [
                 Reference(
-                    Reference.Type.INLINE, False, "inline link", "/url", False, 2,
+                    Reference.Type.INLINE,
+                    False,
+                    "inline link",
+                    "/url",
+                    False,
+                    2,
                 ),
                 Reference(
                     Reference.Type.INLINE,
@@ -567,7 +577,12 @@ class TestLinkParser(unittest.TestCase):
             ],
             [
                 Reference(
-                    Reference.Type.EXPLICIT, False, "my label 2", "/foo", False, 1,
+                    Reference.Type.EXPLICIT,
+                    False,
+                    "my label 2",
+                    "/foo",
+                    False,
+                    1,
                 )
             ],
             [
@@ -657,7 +672,7 @@ class TestLinkParser(unittest.TestCase):
 
     def test_nested_inlines(self):
         test_inputs = [
-            "[![Bildbeschreibung](bilder/test.jpg)](bild.html#" "title-of-the-graphic)",
+            "[![Bildbeschreibung](bilder/test.jpg)](bild.html#title-of-the-graphic)",
             "[ ![Bildbeschreib](bilder/bild1.PNG) ]"
             "(bilder.html#bildb)\n\n|| - Seite 4 - \nabc"
             "[www.schattauer.de](www.schatt.de)",
@@ -746,11 +761,21 @@ class TestLinkParser(unittest.TestCase):
             [Reference(Reference.Type.INLINE, False, "tEst", "#TesT", False, 1)],
             [
                 Reference(
-                    Reference.Type.INLINE, False, "[15]", "#seite-15--", False, 1,
+                    Reference.Type.INLINE,
+                    False,
+                    "[15]",
+                    "#seite-15--",
+                    False,
+                    1,
                 ),
                 Reference(Reference.Type.IMPLICIT, False, "15", None, False, 1),
                 Reference(
-                    Reference.Type.INLINE, False, "[20]", "#seite-20--", False, 2,
+                    Reference.Type.INLINE,
+                    False,
+                    "[20]",
+                    "#seite-20--",
+                    False,
+                    2,
                 ),
                 Reference(Reference.Type.IMPLICIT, False, "20", None, False, 2),
             ],
@@ -772,7 +797,16 @@ class TestLinkParser(unittest.TestCase):
                 ),
                 Reference(Reference.Type.IMPLICIT, False, "d", None, False, 1),
             ],
-            [Reference(Reference.Type.INLINE, False, "image", "google.jpg", False, 1,)],
+            [
+                Reference(
+                    Reference.Type.INLINE,
+                    False,
+                    "image",
+                    "google.jpg",
+                    False,
+                    1,
+                )
+            ],
             [
                 Reference(
                     Reference.Type.IMPLICIT,
@@ -828,7 +862,12 @@ class TestLinkParser(unittest.TestCase):
             ],
             [
                 Reference(
-                    Reference.Type.EXPLICIT, False, "^2", "not to be tested", True, 1,
+                    Reference.Type.EXPLICIT,
+                    False,
+                    "^2",
+                    "not to be tested",
+                    True,
+                    1,
                 )
             ],
             [Reference(Reference.Type.EXPLICIT, False, "^3", "test\n", True, 1)],
@@ -901,7 +940,7 @@ class TestElementsIdsExtractor(unittest.TestCase):
 
     def test_no_id_entry(self):
         res = mp.get_html_elements_identifiers(
-            '<div></div><div/><span></span></span><div id=""/>' "<span id=''></span>"
+            "<div></div><div/><span></span></span><div id=\"\"/><span id=''></span>"
         )
         self.assertEqual(res, set(), msg=self.out_msg(res))
 

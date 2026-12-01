@@ -29,7 +29,7 @@ class Master:
                 raise OSError("Operation can only be applied to directories.")
             if common.is_valid_file(os.path.abspath(path)):
                 raise errors.StructuralError(
-                        "Can only convert individual files or entire lectures.",
+                    "Can only convert individual files or entire lectures.",
                     path,
                 )
         self._roots = self.__findroot(path)
@@ -51,7 +51,8 @@ class Master:
                 go_deeper = False
             else:
                 if go_deeper:
-                    dirs.extend(os.path.join(directory, d)
+                    dirs.extend(
+                        os.path.join(directory, d)
                         for d in cur_dirs
                         if os.path.isdir(os.path.join(directory, d))
                     )
@@ -68,7 +69,7 @@ class Master:
         return roots
 
     def get_translation(self, word, path):
-        """"Return a translation for a word for a given path.
+        """ "Return a translation for a word for a given path.
         Different paths might have different language configurations. This
         method loads the individual configuraiton.
         """

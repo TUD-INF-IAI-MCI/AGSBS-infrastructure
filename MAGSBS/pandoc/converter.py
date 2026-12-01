@@ -38,7 +38,7 @@ def get_lecture_root(some_file):
         return path
     else:
         raise errors.StructuralError(
-            ("Could not guess the lecture root " "for this file"), path
+            ("Could not guess the lecture root for this file"), path
         )
 
 
@@ -73,10 +73,8 @@ class Pandoc:
                 map(lambda c: c.PANDOC_FORMAT_NAME, self.converters)
             )
             raise NotImplementedError(
-
-                    f"The configured format {format} is not "
-                    f"supported at the moment. Supported formats: {supported_formats}"
-
+                f"The configured format {format} is not "
+                f"supported at the moment. Supported formats: {supported_formats}"
             )
 
     def __update_metadata(self, conf):
@@ -103,10 +101,8 @@ class Pandoc:
             cache = datastructures.FileCache(file_walker.walk())
         else:
             raise TypeError(
-
-                    "files argument must be either a list or tuple of "
-                    "file names or a FileCache object"
-
+                "files argument must be either a list or tuple of "
+                "file names or a FileCache object"
             )
         return (cache, files)
 

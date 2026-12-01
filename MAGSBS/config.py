@@ -49,7 +49,11 @@ PAGENUMBERING_PATTERN = re.compile(
         # it less confusing.
         (\d+|(?i:%s))(?:-(\d+|(?i:%s))\s*-|\s+-|-(?:\W+|$))
         """
-    % ("|".join(PAGENUMBERINGTOKENS), ROMAN_NUMBER.pattern, ROMAN_NUMBER.pattern,),
+    % (
+        "|".join(PAGENUMBERINGTOKENS),
+        ROMAN_NUMBER.pattern,
+        ROMAN_NUMBER.pattern,
+    ),
     re.VERBOSE,
 )
 
@@ -82,7 +86,7 @@ def get_lnum_of_tag(path, tag):
 
 
 class MetaInfo(enum.Enum):
-    #pylint: disable=invalid-name
+    # pylint: disable=invalid-name
     AppendixPrefix = "MAGSBS:appendixPrefix"
     AutoNumberingOfChapter = "MAGSBS:autoNumberingOfChapter"
     Editor = "dc:creator"
@@ -154,7 +158,7 @@ class LectureMetaData(dict):
             self[key] = value
         if self[MetaInfo.Editor] == "Unknown":
             # guess editor
-            #pylint: disable=import-outside-toplevel
+            # pylint: disable=import-outside-toplevel
             if "win32" in sys.platform or "wind" in sys.platform:
                 import getpass
 
@@ -207,7 +211,7 @@ class LectureMetaData(dict):
 
         with open(self.__path, encoding="utf-8") as data_source:
             root = ET.fromstring(data_source.read())
-            normalize_tag = lambda x: (x[x.find("}") + 1 :] if "}" in x else x)
+            normalize_tag = lambda x: x[x.find("}") + 1 :] if "}" in x else x
             version_read = False
             for child in root:
                 tag = normalize_tag(child.tag)
@@ -224,7 +228,6 @@ class LectureMetaData(dict):
                         path=self.__path,
                     )
                 else:
-
                     key = xmlkey2dict[tag]  # get enum
                     value = child.text
                     if key in self.NUMERICAL:
@@ -259,8 +262,10 @@ class LectureMetaData(dict):
             )
         # semantic versioning: check the first two version parts only, ignore
         # bug fix releasses
-        if self.__version.major == version.major \
-                and self.__version.minor == version.minor:
+        if (
+            self.__version.major == version.major
+            and self.__version.minor == version.minor
+        ):
             # a newer bug fix release is available
             if self.__version.minor < version.minor:
                 common.WarningRegistry().register_warning(
@@ -291,9 +296,7 @@ class LectureMetaData(dict):
                 v = int(v)
             except ValueError:
                 raise ConfigurationError(
-                    _("Option {} couldn't be converted to a number: {}").format(
-                        k, v
-                    ),
+                    _("Option {} couldn't be converted to a number: {}").format(k, v),
                     self.__path,
                 ) from None
         if k not in self.keys():
@@ -356,7 +359,9 @@ class ConfFactory:
             raise ValueError(_(f"{conf_path}: File must be encoded in UTF-8"))
         except ET.ParseError as e:
             raise ConfigurationError(
-                _("Configuration errorneous: ") + str(e), conf_path, e.position[0],
+                _("Configuration errorneous: ") + str(e),
+                conf_path,
+                e.position[0],
             )
         return self._instances[conf_path]
 
@@ -473,7 +478,9 @@ class Translate:
         if lang not in self.supported_languages:
             supported_languages = ", ".join(self.supported_languages)
             raise ValueError(
-                _(f"unsupported language {lang}; known languages: {supported_languages}")
+                _(
+                    f"unsupported language {lang}; known languages: {supported_languages}"
+                )
             )
         self.lang = lang
 

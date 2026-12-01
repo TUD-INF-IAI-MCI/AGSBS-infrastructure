@@ -38,7 +38,9 @@ class TestHyphensFromJustifiedTextWereRemoved(unittest.TestCase):
         par = str2par("--- ----\na   b\nc   d\n--- ---")
         self.assertEqual(checker(par), None)
 
-    def test_that_hyphen_at_end_of_line_and_no_word_at_next_line_is_ignored(self,):
+    def test_that_hyphen_at_end_of_line_and_no_word_at_next_line_is_ignored(
+        self,
+    ):
         par = str2par("foo bar-\n+-----+...")
         self.assertEqual(checker(par), None)
 

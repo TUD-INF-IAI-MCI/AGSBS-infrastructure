@@ -41,7 +41,7 @@ class MAGSBS_error(Exception):
         return data
 
     def __str__(self):
-        fmt = lambda b, pre: ("" if not b else "%s%s" % (pre, b))
+        fmt = lambda b, pre: "" if not b else "%s%s" % (pre, b)
         pathlinepos = "%s%s%s" % (
             fmt(self.path, ""),
             fmt(self.line, ", "),

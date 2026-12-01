@@ -14,7 +14,8 @@ class testFormulasSpanningAParagraphShouldBeDisplayMath(unittest.TestCase):
     def test_that_normal_paragraphs_are_ignored(self):
         result = check("bla\nblub\ndfdfkj")
         self.assertFalse(
-            result, "expected that normal text is ignored, but got " + repr(result),
+            result,
+            "expected that normal text is ignored, but got " + repr(result),
         )
 
     def test_that_single_dollars_ignored(self):

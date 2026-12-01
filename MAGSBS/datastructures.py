@@ -235,7 +235,7 @@ def extract_chapter_number(path):
     match = re.search(r"^(?:[a-z|A-Z]+)(\d+)\.md$", os.path.basename(path))
     if not match or len(match.groups()[0]) < 2:
         raise errors.StructuralError(
-            _("the file does not follow naming " "conventions"), path
+            _("the file does not follow naming conventions"), path
         )
     return int(match.groups()[0][:2])
 
@@ -262,9 +262,7 @@ class FileHeading(Heading):
         elif startswith(file_name, common.VALID_APPENDIX_BGN):
             super().set_type(Heading.Type.APPENDIX)
         else:
-            raise ValueError(
-                f"Couldn't extract heading type from '{file_name}'"
-            )
+            raise ValueError(f"Couldn't extract heading type from '{file_name}'")
 
         self.set_chapter_number(extract_chapter_number(file_name))
 
@@ -317,7 +315,7 @@ class FileCache:
                     self.__appendix.append((relative_dirname, file))
                 else:
                     raise errors.StructuralError(
-                        ("The chapter prefix %s is " "unknown") % prefix,
+                        ("The chapter prefix %s is unknown") % prefix,
                         os.path.join(directory, file),
                     )
         self.__preface.sort()
@@ -349,7 +347,8 @@ class FileCache:
                 return (previous, succ)
         # if this code fragment is reached, file was not contained in list
         raise errors.StructuralError(
-            ("The file was not found in the lecture. " "This indicates a bug."), path,
+            ("The file was not found in the lecture. This indicates a bug."),
+            path,
         )
 
 

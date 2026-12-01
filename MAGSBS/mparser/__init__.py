@@ -153,7 +153,9 @@ def extract_page_numbers_from_par(
             pnum = pnum_from_str(par[0], regex)
         except ValueError as e:
             raise errors.FormattingError(
-                "cannot recognize page number", *e.args, line=start_line,
+                "cannot recognize page number",
+                *e.args,
+                line=start_line,
             )
         if pnum is None:
             continue
@@ -182,7 +184,7 @@ def pnum_from_str(str, regex=config.PAGENUMBERING_PATTERN):
         try:
             number = int(number)
         except ValueError:  # try roman number
-            is_uppercase = not number.islower()    # Prefer upper case.
+            is_uppercase = not number.islower()  # Prefer upper case.
             try:
                 number = roman.from_roman(number.upper())
                 is_arabic = False

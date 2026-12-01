@@ -22,7 +22,6 @@ def mkpnum(line, num, arabic=True):
 
 
 class test_add_pagenumber(unittest.TestCase):
-
     ##############################################################
     # test pagenumbering
     def test_that_pagenumber_before_line_number_is_found(self):

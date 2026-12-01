@@ -1,4 +1,5 @@
 """This module contains common datastructures, functions and constants."""
+
 # vim: set expandtab sts=4 ts=4 sw=4:
 # This is free software, licensed under the LGPL v3. See the file "COPYING" for
 # details.
@@ -25,6 +26,7 @@ VALID_MAIN_BGN = [
 ]
 VALID_APPENDIX_BGN = ["anh"]
 VALID_FILE_BGN = VALID_PREFACE_BGN + VALID_MAIN_BGN + VALID_APPENDIX_BGN
+
 
 def dbg(*text):
     """Output a piece of text if debugging is enabled."""
@@ -67,9 +69,7 @@ class Singleton:
 
 def format_warning(warning):
     if not hasattr(warning, "get") or not warning.get("message"):
-        raise TypeError(
-            'Expected a dictionary with at least a key called "message."'
-        )
+        raise TypeError('Expected a dictionary with at least a key called "message."')
     string = ["Warning: ", warning.pop("message"), "\n"]
     for key, val in warning.items():
         string.append(f"  {key.title()}: {val}\n")
@@ -149,8 +149,9 @@ def is_lecture_root(directory):
     # if cwd starts with a chapter prefix, it is no lecture root
     if is_valid_file(directory):
         return False
-    subdir = (e for e in os.listdir(directory)
-            if os.path.isdir(os.path.join(directory, e)))
+    subdir = (
+        e for e in os.listdir(directory) if os.path.isdir(os.path.join(directory, e))
+    )
     # if any of the subdirectories is a valid file, it's a lecture root
     if any(directory for directory in subdir if is_valid_file(directory)):
         return True  # at least one chapter, so this is a lecture root
@@ -180,9 +181,11 @@ def is_within_lecture(path):
     if not os.path.exists(path):
         return False
     if os.path.isfile(path):
-        return is_valid_file(parent(path)) \
-                or is_valid_file(parent(parent(path))) \
-                or is_lecture_root(parent(path))
+        return (
+            is_valid_file(parent(path))
+            or is_valid_file(parent(parent(path)))
+            or is_lecture_root(parent(path))
+        )
     # directories:
     return is_valid_file(path) or is_valid_file(parent(path))
 
@@ -191,13 +194,15 @@ def is_within_lecture(path):
 # register atexit hook to flush warnings, if they haven't been queried
 atexit.register(flush_warnings)
 
+
 # pylint: disable=protected-access
 def _get_localedir():
     """Get locale dirs depending on operating system."""
     loc_dirs = []
     # development or pipx paths should take precedence
-    executable_parent_dir = os.path.dirname(os.path.dirname(
-            os.path.abspath(sys.argv[0])))
+    executable_parent_dir = os.path.dirname(
+        os.path.dirname(os.path.abspath(sys.argv[0]))
+    )
     # for development, it might be in `SCRIPT`/../mo
     loc_dirs.append(os.path.join(executable_parent_dir, "mo"))
     # editable installs keep the package in the source tree, so also check the
@@ -212,23 +217,28 @@ def _get_localedir():
         loc_dirs += ["/usr/share/locale", "/usr/local/share/locale"]
     elif sys.platform == "win32":
         # default installer place
-        loc_dirs.append(os.path.join(os.getenv("ProgramData"),
-                "agsbs", "matuc", "locale"))
-    dbg("potential directories with locales:\n  ", '\n  '.join(loc_dirs))
+        loc_dirs.append(
+            os.path.join(os.getenv("ProgramData"), "agsbs", "matuc", "locale")
+        )
+    dbg("potential directories with locales:\n  ", "\n  ".join(loc_dirs))
     locale_dir_with_matuc = None
     for directory in loc_dirs:
         loc_dir_lang = os.path.join(directory, locale.getlocale()[0][:2])
-        if any(file == "matuc.mo" or file == "MAGSBS-matuc.mo"
-                for _d, _ds, files in os.walk(loc_dir_lang) for file in files):
+        if any(
+            file == "matuc.mo" or file == "MAGSBS-matuc.mo"
+            for _d, _ds, files in os.walk(loc_dir_lang)
+            for file in files
+        ):
             locale_dir_with_matuc = directory
             dbg("localisation found in ", locale_dir_with_matuc)
             break
     if not locale_dir_with_matuc and "DEBUG" in os.environ:
         print("No locale found, env vars for debugging: ")
-        for k,v in os.environ.items():
+        for k, v in os.environ.items():
             print(f"{k} = {v}")
-        WarningRegistry().register_warning("Couldn't find 'locale' directory with "
-            "translations.")  # → None
+        WarningRegistry().register_warning(
+            "Couldn't find 'locale' directory with translations."
+        )  # → None
     return locale_dir_with_matuc
 
 
@@ -241,7 +251,9 @@ def setup_i18n():
     trans = None
     try:
         trans = gettext.translation(
-            "matuc", localedir=localedir, languages=[locale.getlocale()[0][:2]],
+            "matuc",
+            localedir=localedir,
+            languages=[locale.getlocale()[0][:2]],
         )
     except (FileNotFoundError, AttributeError):
         trans = gettext.translation("matuc", localedir=localedir, fallback=True)

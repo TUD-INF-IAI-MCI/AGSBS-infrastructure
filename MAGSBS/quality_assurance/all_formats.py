@@ -83,7 +83,7 @@ class OnlyCorrectDirectoriesFound(Mistake):
                     "titel",
                     "glossar",
                     "index",
-                    "kurz" "taktil",
+                    "kurztaktil",
                     "copyright",
                     ".lecture_meta",
                 )

@@ -83,7 +83,9 @@ class SetUp:
     def detect_build_dependencies(self):
         if self.needs_wine:
             self.check_for_command(
-                "wine", "wine64", "Install it from https://www.winehq.org/download",
+                "wine",
+                "wine64",
+                "Install it from https://www.winehq.org/download",
             )
             # detect python; -h switch is used to notprint output
             if os.system("wine python -h 2>&1 > /dev/null"):
@@ -93,14 +95,17 @@ class SetUp:
                 )
         else:
             self.check_for_command(
-                "python", "python3", "Install it from https://www.winehq.org/download",
+                "python",
+                "python3",
+                "Install it from https://www.winehq.org/download",
             )
 
         import re
 
         # detect python version
         proc = subprocess.Popen(
-            self.python_command.split(" ") + ["--version"], stdout=subprocess.PIPE,
+            self.python_command.split(" ") + ["--version"],
+            stdout=subprocess.PIPE,
         )
         data = proc.communicate()[0].decode(sys.getdefaultencoding())
         if proc.wait():
@@ -118,7 +123,7 @@ class SetUp:
 
         # test for pyinstaller
         self.check_for_command(
-            "pyinstaller", "pyinstaller", "Please run" "pip install pyinstaller"
+            "pyinstaller", "pyinstaller", "Please runpip install pyinstaller"
         )
         self.check_for_module("pandocfilters")
         # check for nsis generator
@@ -248,7 +253,9 @@ def build_installer():
     from MAGSBS.config import VERSION
 
     update_installer_info(
-        os.path.join(BUILD_DIRECTORY, "matuc.nsi"), VERSION, get_size(BUILD_DIRECTORY),
+        os.path.join(BUILD_DIRECTORY, "matuc.nsi"),
+        VERSION,
+        get_size(BUILD_DIRECTORY),
     )
     # remove existing binary installer
     out_file = "matuc-installer-" + str(VERSION) + ".exe"

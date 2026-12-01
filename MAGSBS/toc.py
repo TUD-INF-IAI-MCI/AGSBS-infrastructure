@@ -208,10 +208,8 @@ class ChapterNumberEnumerator:
             )
         elif heading.get_chapter_number() is None or heading.get_level() is None:
             raise ValueError(
-
-                    "Neither get_level() nor get_chapter_number() "
-                    "may be None for the given heading"
-
+                "Neither get_level() nor get_chapter_number() "
+                "may be None for the given heading"
             )
             # each chapter has its own sections, so if new chapter, reset all
             # section counter
@@ -346,7 +344,8 @@ class TocFormatter:
         add_entry(
             "taktil.md",
             "[{}](taktil.{})\\\n".format(
-                _("list of tactile graphics").capitalize(), self.__file_extension,
+                _("list of tactile graphics").capitalize(),
+                self.__file_extension,
             ),
         )
         add_entry(
