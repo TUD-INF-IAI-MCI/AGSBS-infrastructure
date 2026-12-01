@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+from xml.dom import minidom
 
 import pandocfilters
 
@@ -30,10 +31,8 @@ META_DATA = {
 }
 
 
-def get_html_converter(meta_data=META_DATA, template=None):
-    h = pandoc.output_formats.html.HtmlConverter(meta_data, language="de")
-    if template:
-        h.template_copy = template
+def get_html_converter(meta_data=META_DATA, language="de"):
+    h = pandoc.output_formats.html.HtmlConverter(meta_data, language=language)
     h.setup()
     return h
 
@@ -80,10 +79,38 @@ class test_HTMLConverter(unittest.TestCase):
         if self.call_cleanup_on_me:
             self.call_cleanup_on_me.cleanup()
 
-    def test_that_css_information_is_in_template(self):
-        self.assertTrue("$styles.html()$" in get_html_converter().template_copy)
-        self.assertTrue(".underline" in get_html_converter().template_copy)
-        self.assertTrue(".frame" in get_html_converter().template_copy)
+    def convert_html(self, converter=None, document="Body\n"):
+        """Convert a document and parse the complete generated HTML."""
+        with CleverTmpDir():
+            path = os.path.join("k99", "k99.md")
+            os.mkdir(os.path.dirname(path))
+            with open(path, "w", encoding="utf-8") as file:
+                file.write(document)
+            h = converter if converter is not None else get_html_converter()
+            h.convert([path], cache=mkcache(path))
+            return minidom.parse(path.replace(".md", ".html"))
+
+    def test_that_translated_agsbs_styles_are_in_html_head(self):
+        """Keep AGSBS colours and translated labels in the generated head."""
+        labels = (
+            ("de", "Anmerkung des Bearbeiters", "Roter Rahmen", "Titel"),
+            ("en", "Note of editor", "Red frame", "title"),
+            ("fr", "Note de l'éditeur", "Cadre rouge autour du texte", "title"),
+        )
+        for language, annotation, frame, title in labels:
+            with self.subTest(language=language):
+                h = get_html_converter(language=language)
+                document = self.convert_html(h)
+                head = document.getElementsByTagName("head")[0]
+                styles = head.getElementsByTagName("style")
+                css = "\n".join(node.firstChild.data for node in styles)
+                self.assertIn(".underline", css)
+                self.assertIn(".annotation", css)
+                self.assertIn(".frame.red { border-color: #FF0000; }", css)
+                self.assertIn(".box.blue { border-color: #0000FF; }", css)
+                self.assertIn(annotation, css)
+                self.assertIn(frame, css)
+                self.assertIn(title, css)
 
     def test_that_pandoc_smallcaps_are_styled_in_html_output(self):
         with CleverTmpDir():
@@ -99,27 +126,60 @@ class test_HTMLConverter(unittest.TestCase):
             self.assertTrue('class="smallcaps"' in data)
             self.assertTrue("font-variant: small-caps" in data)
 
+    def test_that_agsbs_header_include_is_used_in_html_output(self):
+        with CleverTmpDir():
+            path = os.path.join("k99", "k99.md")
+            os.mkdir(os.path.dirname(path))
+            with open(path, "w", encoding="utf-8") as file:
+                file.write("Body\n")
+            h = get_html_converter()
+            h.convert([path], cache=mkcache(path))
+            with open(path.replace(".md", ".html"), encoding="utf-8") as f:
+                data = f.read()
+            self.assertTrue('<meta name="generator" content="pandoc" />' in data)
+            self.assertTrue('<meta name="Einrichtung" content="unique3" />' in data)
+            self.assertTrue(".annotation" in data)
+
     def test_that_unsupported_formats_are_detected(self):
         with self.assertRaises(NotImplementedError):
             pandoc.converter.Pandoc().get_formatter_for_format("mp4")
 
     def test_that_all_meta_data_is_inserted_into_head(self):
-        h = pandoc.converter.Pandoc().get_formatter_for_format("html")
-        self.call_cleanup_on_me = h
-        h.set_meta_data(META_DATA)
-        data = h.get_template()
-        for key, value in META_DATA.items():
-            if key == "title" or key == "language" or key == "path":
-                continue  # those don't need to be included
-            self.assertTrue(
-                value in data,
-                "%s (key=%s) not found in the template\n%s" % (value, key, str(data)),
-            )
+        document = self.convert_html()
+        head = document.getElementsByTagName("head")[0]
+        tags = head.getElementsByTagName("meta")
+        metadata = {
+            node.getAttribute("name"): node.getAttribute("content") for node in tags
+        }
+        self.assertEqual(metadata["author"], META_DATA["SourceAuthor"])
+        self.assertEqual(metadata["Einrichtung"], META_DATA["Institution"])
+        self.assertEqual(metadata["Arbeitsgruppe"], META_DATA["WorkingGroup"])
+        self.assertEqual(metadata["Vorlagedokument"], META_DATA["Source"])
+        self.assertEqual(metadata["Lehrgebiet"], META_DATA["LectureTitle"])
+        self.assertEqual(
+            metadata["Semester der Bearbeitung"], META_DATA["SemesterOfEdit"]
+        )
+        self.assertEqual(metadata["Bearbeiter"], META_DATA["Editor"])
+        self.assertEqual(sum(node.getAttribute("name") == "author" for node in tags), 1)
+        self.assertFalse(any(node.hasAttribute("href") for node in tags))
+        self.assertFalse(document.getElementsByTagName("header"))
 
-    def test_that_setup_writes_template(self):
+    def test_that_updated_metadata_is_escaped_in_html_output(self):
+        """Preserve special characters when metadata changes after setup."""
         h = get_html_converter()
-        self.call_cleanup_on_me = h
-        self.assertTrue(os.path.exists(h.template_path))
+        value = 'Müller & O\'Neil "<AGSBS>" {value}'
+        meta = {key: value for key in META_DATA}
+        meta["Language"] = "fr"
+        meta["path"] = None
+        h.set_meta_data(meta)
+        document = self.convert_html(h, "# Title & \\<test\\>\n\nBody\n")
+        head = document.getElementsByTagName("head")[0]
+        for node in head.getElementsByTagName("meta"):
+            if node.getAttribute("name") not in ("", "generator", "viewport"):
+                self.assertEqual(node.getAttribute("content"), value)
+        self.assertEqual(document.documentElement.getAttribute("lang"), "fr")
+        title = head.getElementsByTagName("title")[0].firstChild.data
+        self.assertEqual(title, "Title & <test>")
 
     def test_title_is_contained_in_document(self):
         with CleverTmpDir():
@@ -132,13 +192,15 @@ class test_HTMLConverter(unittest.TestCase):
             with open(path.replace(".md", ".html")) as f:
                 data = f.read()
             self.assertTrue("<title>It works!</title>" in data)
+            self.assertTrue("<h1" in data and "It works!" in data)
+            self.assertFalse('<header id="title-block-header">' in data)
 
     def test_that_missing_key_raises_conf_error(self):
         meta = dict(META_DATA)
         meta.pop("SourceAuthor")
         self.assertRaises(errors.ConfigurationError, get_html_converter, meta)
 
-    def test_that_language_is_set_in_body(self):
+    def test_that_language_is_set_on_document(self):
         meta = META_DATA.copy()
         meta["Language"] = "fr"
         with CleverTmpDir():
@@ -150,10 +212,9 @@ class test_HTMLConverter(unittest.TestCase):
             h.convert([path], cache=mkcache(path))
             with open(path.replace(".md", ".html")) as f:
                 data = f.read()
-            bodypos = data.find("<body")
             self.assertTrue(
-                '<body lang="fr"' in data or "<body lang='fr'" in data,
-                repr(data[bodypos : bodypos + 250]),
+                'lang="fr"' in data and 'xml:lang="fr"' in data,
+                repr(data[:250]),
             )
 
     def test_conentfilter_link_converter(self):

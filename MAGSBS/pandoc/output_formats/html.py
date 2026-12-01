@@ -8,74 +8,23 @@
 import json
 import os
 import shutil
-import tempfile
+from html import escape
+from xml.etree.ElementTree import Element, tostring
 
 import pandocfilters
 
 from ... import config, datastructures, errors, mparser
 from .. import contentfilter
-from ..formats import ConversionProfile, OutputGenerator, execute, remove_temp
+from ..formats import ConversionProfile, OutputGenerator, execute
 
 # pylint: disable=line-too-long
-HTML_TEMPLATE = """<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml"$if(lang)$ lang="$lang$" xml:lang="$lang$"$endif$>
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <meta name="author" content="{SourceAuthor}" />
-$if(date-meta)$
-  <meta name="date" content="$date-meta$" />
-$endif$
-  <title>$if(title-prefix)$$title-prefix$ - $endif$$pagetitle$</title>
-  <style type="text/css">
-$styles.html()$
-    code {{ white-space: pre; }}
-    .underline {{ text-decoration: underline }}
-    .annotation {{ border:2px solid #000000; background-color: #FCFCFC; }}
-    .annotation:before {{ content: "{annotation}: "; }}
-    table, th, td {{ border:1px solid #000000; }}
-    /* frames with their colours */
-    .frame {{ border:1px solid #000000; }}
-    .box {{ border:2px dotted #000000; }}
-    {frames}
-    {boxes}
-    div.frame span.title:before {{ content: "\\A{title}: "; white-space:pre; }}
-    div.frame span.title:after {{ content: "\\A"; white-space:pre; }}
-    div.box span.title:before {{ content: "\\A{title}: "; white-space:pre; }}
-    div.box span.title:after {{ content: "\\A"; white-space:pre; }}
-
-$if(highlighting-css)$
-$highlighting-css$
-$endif$
-  </style>
-$if(math)$
-  $math$
-$endif$
-$for(header-includes)$
-  $header-includes$
-$endfor$
-  <!-- agsbs-specific -->
-  <meta name='Einrichtung' content='{Institution}' />
-  <meta href='Arbeitsgruppe' content='{WorkingGroup}' />
-  <meta name='Vorlagedokument' content='{Source}' />
-  <meta name='Lehrgebiet' content='{LectureTitle}' />
-  <meta name='Semester der Bearbeitung' content='{SemesterOfEdit}' />
-  <meta name='Bearbeiter' content='{Editor}' />
-</head>
-<body lang="{Language}">
-$for(include-before)$
-$include-before$
-$endfor$
-$if(toc)$
-<div id="$idprefix$TOC">
-$toc$
-</div>
-$endif$
-$body$
-$for(include-after)$
-$include-after$
-$endfor$
-</body>
-</html>
+HTML_CSS = """
+code { white-space: pre; }
+.underline { text-decoration: underline }
+.annotation { border:2px solid #000000; background-color: #FCFCFC; }
+table, th, td { border:1px solid #000000; }
+.frame { border:1px solid #000000; }
+.box { border:2px dotted #000000; }
 """
 
 
@@ -97,23 +46,53 @@ class HtmlConverter(OutputGenerator):
             )
 
         super().__init__(meta, language)
-        self.template_path = None
-        self.template_copy = HTML_TEMPLATE[:]  # full copy
+        self.pandoc_args = []
 
     def setup(self):
-        """Set up the HtmlConverter. Prepare the template for later use."""
-        self.template_path = tempfile.mktemp() + ".html"
-        self.template_copy = self.get_template()
-        with open(self.template_path, "w", encoding="utf-8") as file:
-            file.write(self.template_copy)
+        """Prepare arguments for Pandoc's default HTML template."""
+        self.pandoc_args = self.get_pandoc_arguments()
 
-    def get_template(self):
-        """Construct template."""
-        start_with_caps = lambda content: content[0].upper() + content[1:]
-        data = HTML_TEMPLATE[:]
+    def get_pandoc_arguments(self):
+        """Use native variables and header-includes instead of a custom template."""
         meta = self.get_meta_data()
-        if "title" in meta:
-            meta.pop("title")  # title should not be replaced
+        fields = (
+            ("Einrichtung", "Institution"),
+            ("Arbeitsgruppe", "WorkingGroup"),
+            ("Vorlagedokument", "Source"),
+            ("Lehrgebiet", "LectureTitle"),
+            ("Semester der Bearbeitung", "SemesterOfEdit"),
+            ("Bearbeiter", "Editor"),
+        )
+        try:
+            # -V values are inserted verbatim by Pandoc, so escape HTML attributes.
+            args = [
+                "-s",
+                "--metadata=document-css:false",
+                "-V",
+                "lang:" + escape(meta["Language"], quote=True),
+                "-V",
+                "author-meta:" + escape(meta["SourceAuthor"], quote=True),
+            ]
+            # The default template has no variables for these AGSBS-specific fields.
+            includes = [
+                tostring(
+                    Element("meta", name=name, content=meta[key]), encoding="unicode"
+                )
+                for name, key in fields
+            ]
+        except KeyError as e:
+            raise errors.ConfigurationError(
+                f"The key {e.args[0]} is missing in the configuration.",
+                meta.get("path"),
+            ) from e
+        includes.append(
+            '<style type="text/css">\n' + self.get_stylesheet() + "\n</style>"
+        )
+        return args + ["-V", "header-includes:" + "\n".join(includes)]
+
+    def get_stylesheet(self):
+        """Construct AGSBS styles, including translated frame and box labels."""
+        start_with_caps = lambda content: content[0].upper() + content[1:]
 
         # get translator object to translate certain phrases according to
         # configured language
@@ -157,22 +136,22 @@ class HtmlConverter(OutputGenerator):
                 % (name, trans.get_translation("%s box" % name))
             )
 
-        try:
-            return data.format(
-                annotation=annotation,
-                frames="\n    ".join(frames),
-                boxes="\n    ".join(boxes),
-                title=trans.get_translation("title"),
-                **meta,
+        styles = [HTML_CSS, f'.annotation:before {{ content: "{annotation}: "; }}']
+        styles.extend(frames)
+        styles.extend(boxes)
+        title = trans.get_translation("title")
+        for kind in ("frame", "box"):
+            styles.append(
+                f'div.{kind} span.title:before {{ content: "\\A{title}: "; '
+                "white-space:pre; }"
             )
-        except KeyError as e:
-            raise errors.ConfigurationError(
-                ("The key %s is missing in the configuration.") % e.args[0],
-                meta["path"],
+            styles.append(
+                f'div.{kind} span.title:after {{ content: "\\A"; white-space:pre; }}'
             )
+        return "\n".join(styles)
 
     def set_meta_data(self, meta):
-        """Overwrite parent settr to re-generate template generation."""
+        """Refresh Pandoc arguments when the configuration changes."""
         super().set_meta_data(meta)
         self.setup()
 
@@ -257,15 +236,11 @@ class HtmlConverter(OutputGenerator):
         json_ast = self.__apply_filters(json_ast, path)
         dirname, filename = os.path.split(path)
         outputf = os.path.splitext(filename)[0] + "." + self.FILE_EXTENSION
-        pandoc_args = [
-            "-s",
-            "--template=%s" % self.template_path,
-            "--metadata=document-css:false",
-        ]
+        pandoc_args = list(self.pandoc_args)
         # set title
         title = contentfilter.get_title(json_ast)
         if title:  # if not None
-            pandoc_args += ["-V", "pagetitle:" + title, "-V", "title:" + title]
+            pandoc_args += ["-V", "pagetitle:" + escape(title, quote=True)]
         # instruct pandoc to enumerate headings
         try:
             from ...config import MetaInfo
@@ -417,9 +392,6 @@ class HtmlConverter(OutputGenerator):
         # navigation bar at end of page
         nav_end = f"\n\n* * * *\n\n{navbar}\n\n{chapternav}\n"
         return (nav_start, nav_end)
-
-    def cleanup(self):
-        remove_temp(self.template_path)
 
     def needs_update(self, path):
         # if file exists and input is newer than output, needs to be converted
