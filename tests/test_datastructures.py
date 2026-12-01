@@ -1,6 +1,7 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports
 import sys
 import unittest
+import unittest.mock
 
 sys.path.insert(0, ".")  # just in case
 import os
@@ -62,6 +63,29 @@ class test_gen_id(unittest.TestCase):
         examples = ["construct ) cases", "()foo", "a | b"]
         for text in examples:
             self.assertTrue("--" not in datastructures.gen_id(text))
+
+
+################################################################################
+
+
+class TestDecode(unittest.TestCase):
+    """Decode subprocess output robustly."""
+
+    def test_that_strings_pass_unchanged(self):
+        """Return text input as is."""
+        self.assertEqual(datastructures.decode("Größe"), "Größe")
+
+    def test_that_utf8_bytes_are_decoded(self):
+        """Decode UTF-8 output with umlauts."""
+        self.assertEqual(datastructures.decode("Größe".encode()), "Größe")
+
+    def test_that_undecodable_bytes_are_dropped(self):
+        """Drop bytes no tried encoding accepts."""
+        with unittest.mock.patch.object(
+            datastructures, "get_encoding", return_value="ascii"
+        ):
+            with unittest.mock.patch("locale.getencoding", return_value="ascii"):
+                self.assertEqual(datastructures.decode(b"a\xffb"), "ab")
 
 
 ################################################################################

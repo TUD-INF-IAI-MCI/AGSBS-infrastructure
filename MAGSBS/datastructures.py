@@ -5,6 +5,7 @@
 """Common datastructures."""
 
 import enum
+import locale
 import os
 import re
 import sys
@@ -56,26 +57,20 @@ def get_encoding():
 
 
 def decode(in_bytes):
-    """Safe version to decode data from subprocesses."""
+    """Decode subprocess output without failing on unknown encodings.
+
+    Try stdout encoding, then locale encoding; drop undecodable bytes as last
+    resort.
+    """
     if not isinstance(in_bytes, bytes):
         return in_bytes
-    else:
-        encodings = [get_encoding()]
-        # add some more:
-        import locale
-
-        if locale.getdefaultlocale()[1] not in encodings:
-            encodings.insert(0, locale.getdefaultlocale()[1])
-        output = None
-        while encodings and not output:
-            encoding = encodings.pop()
-            try:
-                output = in_bytes.decode(encoding)
-            except UnicodeDecodeError:
-                pass
-        if not output:
-            output = in_bytes.decode("utf-8", errors="ignore")
-        return output
+    for encoding in dict.fromkeys([get_encoding(), locale.getencoding()]):
+        try:
+            if output := in_bytes.decode(encoding):
+                return output
+        except UnicodeDecodeError:
+            pass
+    return in_bytes.decode("utf-8", errors="ignore")
 
 
 def is_attributes(text):
