@@ -6,32 +6,33 @@
 # pylint makes mistakes itself
 # pylint: disable=line-too-long,no-init,too-few-public-methods
 """This file contains all helper functions and classes to represent a
-mistake."""
+mistake.
+"""
 
-from abc import ABCMeta, abstractmethod
 import enum
+from abc import ABCMeta, abstractmethod
 
 
 class MistakeType(enum.Enum):
     """The mistake type determines the arguments and the environment in which to
     run the tests.
 
-Shortcuts for this table: par == paragraph, h == datastructures.Heading
+    Shortcuts for this table: par == paragraph, h == datastructures.Heading
 
-type            parameters          Explanation
-full_file       content             content: dict mapping from line number to
+    type            parameters          Explanation
+    full_file       content             content: dict mapping from line number to
                                     paragraph (paragraph is list of lines)
-oneliner        (num, line)         applied to line, starting num = 1
-headings        [H(), ...]          applied to all headings
-headings_dir    {path : [H(), …]    applied to all headings in a directory
-pagenumbers     [page numbers]      applied to all page numbers of page
-pagenumbers_dir {path: [numbers]}   applied to all page numbers of each file of a directory
-configuration   (LectureMetaData    apply checks on the configuration
+    oneliner        (num, line)         applied to line, starting num = 1
+    headings        [H(), ...]          applied to all headings
+    headings_dir    {path : [H(), …]    applied to all headings in a directory
+    pagenumbers     [page numbers]      applied to all page numbers of page
+    pagenumbers_dir {path: [numbers]}   applied to all page numbers of each file of a directory
+    configuration   (LectureMetaData    apply checks on the configuration
                  instance)
-formulas        (path, formulas)    apply checks on the ordered list of formulas
+    formulas        (path, formulas)    apply checks on the ordered list of formulas
                                     of `path`; for the format see mparser.parse_formulas
-lectureroot     Do any check with the given lecture root.
-"""
+    lectureroot     Do any check with the given lecture root.
+    """
 
     full_file = 1
     oneliner = 2
@@ -47,8 +48,9 @@ lectureroot     Do any check with the given lecture root.
 class Mistake:
     """This class implements the actual mistake checker.
 
-It has to be subclassed and the child needs to override the run method. It
-should set the relevant properties in the constructor."""
+    It has to be subclassed and the child needs to override the run method. It
+    should set the relevant properties in the constructor.
+    """
 
     __metaclass__ = ABCMeta
     mistake_type = MistakeType.full_file
@@ -96,12 +98,13 @@ should set the relevant properties in the constructor."""
 
 class OnelinerMistake(Mistake):
     """Class to ease the creation of onliner checks further:
-class myMistake(OnelinerMistake):
+    class myMistake(OnelinerMistake):
     def __init__(self):
         OnelinerMistake.__init__(self)
     def check(self, num, line):
         # ToDo: implement checks here
-It'll save typing."""
+    It'll save typing.
+    """
 
     mistake_type = MistakeType.oneliner
 
@@ -129,7 +132,8 @@ class FormulaMistake(Mistake):
         def check(self, formulas):
             # *implement checks here*
     When calling .error inside such a checker, a call might look like this:
-        self.error("some_msg", lnum=some_line, pos=position_on_line)"""
+        self.error("some_msg", lnum=some_line, pos=position_on_line)
+    """
 
     mistake_type = MistakeType.formulas
 
@@ -140,13 +144,13 @@ class FormulaMistake(Mistake):
 
 class ErrorMessage:
     """Simplistic data structure to ease the handling of error messages.
-Usage:
+    Usage:
 
-e = ErrorMessage(message, linenumber, path)
-e.pos_on_line = 52 # at which character the error was encountered
-e.path = "foo.md" # usually set by the Mistkerl, but can be altered
-assert hasattr(e, 'message') and hasattr(e, 'lineno')
-"""
+    e = ErrorMessage(message, linenumber, path)
+    e.pos_on_line = 52 # at which character the error was encountered
+    e.path = "foo.md" # usually set by the Mistkerl, but can be altered
+    assert hasattr(e, 'message') and hasattr(e, 'lineno')
+    """
 
     def __init__(self, message, lineno, path):
         self.lineno = lineno

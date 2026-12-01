@@ -23,15 +23,14 @@ Note: Checking of spaces between close square bracket and open parenthesis
 would cause many false positives.
 """
 
-import os
 import collections
+import os
 from urllib.parse import urlparse
 
 from .. import mparser
-from .meta import ErrorMessage
 from ..common import is_within_lecture
 from ..datastructures import Reference
-
+from .meta import ErrorMessage
 
 WEB_EXTENSIONS = ["html"]
 IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "svg"]
@@ -43,13 +42,14 @@ def format_extensions_list(extensions):
     if not extensions:
         raise ValueError(_("Expected a file extension, got nothing"))
     if len(extensions) == 1:
-        return ".{}".format(extensions[0])
+        return f".{extensions[0]}"
     return _(".{} or .{}").format(", .".join(extensions[:-1]), extensions[-1])
 
 
 def get_list_of_md_files(file_tree):
     """This method creates a list of tuples that contain paths and file
-    name of .md files which references should be extracted and tested. """
+    name of .md files which references should be extracted and tested.
+    """
     md_file_list = []
     for directory_name, _, file_list in file_tree:
         for file in file_list:
@@ -61,7 +61,8 @@ def get_list_of_md_files(file_tree):
 
 def extract_links(file_tree):
     """Parses all links, images and footnotes (i.e. all references in the .md
-    files). It return the list of instances of Reference class. """
+    files). It return the list of instances of Reference class.
+    """
     reference_list = []  # list of references in the examined files
     for file_path, _ in get_list_of_md_files(file_tree):
         # encoding of the file should be already checked
@@ -79,7 +80,8 @@ class LinkChecker:
     check their identifiers as well as the existence of internal files,
     where links are pointing. All errors are saved in the public attribute
     self.errors. Parsed headings are taken from the mistkerl to avoid opening
-    same files repeatedly. """
+    same files repeatedly.
+    """
 
     def __init__(self, reference_list, headings):
         self.errors = []  # generated errors
@@ -92,7 +94,7 @@ class LinkChecker:
         self.__cashed_html_ids = collections.OrderedDict()
 
     def run_checks(self):
-        """This methods runs all available checks within this class. """
+        """This methods runs all available checks within this class."""
         self.find_label_duplicates()  # check duplicate labels
         for reference in self.reference_list:
             if reference.type == Reference.Type.IMPLICIT:
@@ -112,7 +114,8 @@ class LinkChecker:
         "identifier of the explicit reference with syntax [identifier]: link.
         Otherwise it cannot be paired together. If this is not satisfied,
         an error message is created.
-        Note: Identifiers are not case sensitive. """
+        Note: Identifiers are not case sensitive.
+        """
         ref_id = reference.id.lower()
         for tested_ref in self.reference_list:
             if (
@@ -138,7 +141,8 @@ class LinkChecker:
         the file, because it can cause confusion (pandoc takes the last one
         as relevant).
         Note: If the references with same identifiers are completely the same
-        then they are not reported. """
+        then they are not reported.
+        """
         # check only explicit references
         list_of_labels = [
             ref for ref in self.reference_list if ref.type == Reference.Type.EXPLICIT
@@ -170,7 +174,8 @@ class LinkChecker:
         """Explicit reference should be connected to the implicit reference
         with the same identifier. Otherwise it should not be paired together.
         If this is not satisfied, an error message is created.
-        Note: Identifiers are not case sensitive. """
+        Note: Identifiers are not case sensitive.
+        """
         ref_id = reference.id.lower()
         for tested_ref in self.reference_list:
             if (
@@ -197,7 +202,8 @@ class LinkChecker:
         """Checks the links in the explicit (not footnote) or inline
         references. This method executes the checks based on the given
         reference type, its structure and file, where the link points.
-        Some tests are triggered only when they are in a lecture structure."""
+        Some tests are triggered only when they are in a lecture structure.
+        """
         parsed_url = urlparse(reference.link)
         # True if it is a file in a file structure; excepted strings removes
         # false positives
@@ -235,7 +241,8 @@ class LinkChecker:
         """This method detect whether the string is not false positively
         detected as a path by urlparse. This could happen, e.g. when somebody
         forgets to write http:// and write www.google.de. String that should be
-        ignored are saved in the EXCEPTED_STRING_STARTS as regex patterns."""
+        ignored are saved in the EXCEPTED_STRING_STARTS as regex patterns.
+        """
         for start in EXCEPTED_STRING_STARTS:
             if string.lower().startswith(start):
                 return True
@@ -278,12 +285,12 @@ class LinkChecker:
         return True  # everything OK
 
     def target_exists(self, parsed_path, reference, file_path):
-        """Checks whether the target file exists. """
+        """Checks whether the target file exists."""
         if not os.path.exists(file_path):
             e = ErrorMessage(
-                _(
-                    'The file "{}" given by the reference "{}" does not' " exist."
-                ).format(parsed_path, reference.id),
+                _('The file "{}" given by the reference "{}" does not exist.').format(
+                    parsed_path, reference.id
+                ),
                 reference.line_number,
                 reference.file_path,
             )
@@ -292,11 +299,12 @@ class LinkChecker:
 
     def target_md_file_exists(self, parsed_path, reference, file_path):
         """Within the lecture structure, hypertext files are generated from
-        .md files. Therefore, source .md file existence should be checked. """
+        .md files. Therefore, source .md file existence should be checked.
+        """
         file_path_md = "{}.{}".format(os.path.splitext(file_path)[0], "md")
         if not os.path.exists(file_path_md):
             error_message = _(
-                'The source .md file for hypertext file "{}" ' "does not exist."
+                'The source .md file for hypertext file "{}" does not exist.'
             ).format(parsed_path)
             e = ErrorMessage(error_message, reference.line_number, reference.file_path)
             e.pos_on_line = reference.pos_on_line
@@ -305,7 +313,7 @@ class LinkChecker:
         return True
 
     def target_anchor_exists(self, parsed_url, reference):
-        """Detects whether the anchored element within .md file exists. """
+        """Detects whether the anchored element within .md file exists."""
         path = self.get_files_full_path(parsed_url.path, reference)
         if path not in self.__cached_headings:  # if not in cache, load them
             self.load_headings(path)
@@ -322,7 +330,7 @@ class LinkChecker:
         if not parsed_url.path:
             e = ErrorMessage(
                 _(
-                    'A link is referencing the anchor "#{}" ' "which does not exist."
+                    'A link is referencing the anchor "#{}" which does not exist.'
                 ).format(parsed_url.fragment, path),
                 reference.line_number,
                 reference.file_path,
@@ -345,7 +353,8 @@ class LinkChecker:
     @staticmethod
     def get_files_full_path(path, reference):
         """This method returns the full path of the file that should be
-        investigated to find the anchor."""
+        investigated to find the anchor.
+        """
         if not path:
             return reference.file_path
 

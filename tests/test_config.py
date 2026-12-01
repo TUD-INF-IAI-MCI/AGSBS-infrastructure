@@ -1,16 +1,17 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports
-import unittest
-from unittest.mock import patch
-
-import distutils.version
 import os
 import shutil
 import tempfile
-from MAGSBS import config, common, errors
+import unittest
+from unittest.mock import patch
+
+import packaging.version
+
+from MAGSBS import config, errors
 from MAGSBS.config import MetaInfo
 
 conf = lambda conf, version=str(config.VERSION): config.LectureMetaData(
-    conf, distutils.version.StrictVersion(version)
+    conf, packaging.version.Version(version)
 )
 
 
@@ -22,6 +23,12 @@ def write(c):
 
 class Testconf(unittest.TestCase):
     def setUp(self):
+        # Config tests do not require application-wide translation setup.
+        translation = patch(
+            "MAGSBS.config._", side_effect=lambda text: text, create=True
+        )
+        translation.start()
+        self.addCleanup(translation.stop)
         self.orig_cwd = os.getcwd()
         self.tmpdir = tempfile.mkdtemp()
         os.chdir(self.tmpdir)

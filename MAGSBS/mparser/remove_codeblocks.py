@@ -1,14 +1,15 @@
 """This file contains functions required to detect and remove code blocks from a
-Markdown document."""
+Markdown document.
+"""
 
-import enum
-from itertools import chain
 import re
+from itertools import chain
 
 
 def all_lines_indented(lines):
     """An indented code block must indent all lines (except for empty ones) with
-    four spaces or a tab."""
+    four spaces or a tab.
+    """
     return all(not l or l.startswith("    ") or l.startswith("\t") for l in lines)
 
 
@@ -22,7 +23,8 @@ def rm_codeblocks(paragraphs):
     paragraphs with code blocks will become empty, the others are returned as
     they are.
     Keeping the paragraph with empty lines helps to preserve the document
-    structure and the line numbers."""
+    structure and the line numbers.
+    """
     # this ought to be implemented in a more efficient way, but it's a shallow
     # copy, so possibly not too bad
     modified_paragraphs = paragraphs.copy()
@@ -49,7 +51,8 @@ def rm_codeblocks(paragraphs):
 def is_indented_itemize(paragraphs, current_startline):
     """Check whether the current indentation is due to an itemize environment.
     This can be achieved by skipping any indented text to the point that an item
-    sign was found. If non-indented normal text is found, False is returned."""
+    sign was found. If non-indented normal text is found, False is returned.
+    """
     keys = list(paragraphs.keys())
     idx = keys.index(current_startline)
     for lineno in reversed(keys[:idx]):
@@ -77,7 +80,8 @@ def handle_fenced_blocks(paragraphs, start_line, indicator):
     ~~~ (see input parameters). This function replaces all code block lines
     through empty lines. If a code block spans multiple lines, it'll peek
     forward to find the end. This function will itself update the paragraphs
-    from the paragraphs input parameter, so works directly on the reference."""
+    from the paragraphs input parameter, so works directly on the reference.
+    """
     indicator_count = sum(
         1 for line in paragraphs[start_line] if line.lstrip().startswith(indicator)
     )

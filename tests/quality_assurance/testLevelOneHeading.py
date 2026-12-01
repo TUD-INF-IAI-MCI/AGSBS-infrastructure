@@ -1,9 +1,9 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports
-import unittest
 import random
+import unittest
 
-from MAGSBS.quality_assurance import LevelOneHeading
 from MAGSBS import datastructures
+from MAGSBS.quality_assurance import LevelOneHeading
 
 
 def make_headings(**headings):
@@ -11,11 +11,12 @@ def make_headings(**headings):
     heading object is an heading with the specified number as heading level.
     path must be either "kxx" or "bilder", transformation example:
         k01 -> k01/k01.md
-        bilder -> k01/bilder.md"""
+        bilder -> k01/bilder.md
+    """
     proper_headings = {}
     for path, headings in headings.items():
         if path.startswith("k"):
-            path = "{0}/{0}.md".format(path, path[:3])
+            path = f"{path}/{path}.md"
         else:
             path = "k01/%s.md" % path
         proper_headings[path] = []

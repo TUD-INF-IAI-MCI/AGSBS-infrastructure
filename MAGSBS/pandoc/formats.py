@@ -9,8 +9,8 @@ import enum
 import os
 import re
 import subprocess
-from ..config import MetaInfo
-from .. import config, common, datastructures, errors, mparser
+
+from .. import common, datastructures, errors, mparser
 
 
 class ConversionProfile(enum.Enum):
@@ -44,29 +44,31 @@ class OutputFormat(enum.Enum):
 
     def get_file_extension(self):
         """Get file extension for format.
-        For current formats it is the value."""
+        For current formats it is the value.
+        """
         return self.value
 
 
 class OutputGenerator:
     """Base class for document output generators. The actual conversion doesn't
-take place in this class. The conversion method receives a Pandoc (JSON) AST and
-transforms it, as required. The transformed AST is returned.
-Each child class should have constants called FILE_EXTENSION and
-PANDOC_FORMAT_NAME (used for the file extension and the -t pandoc command line
-flag).
+    take place in this class. The conversion method receives a Pandoc (JSON) AST and
+    transforms it, as required. The transformed AST is returned.
+    Each child class should have constants called FILE_EXTENSION and
+    PANDOC_FORMAT_NAME (used for the file extension and the -t pandoc command line
+    flag).
 
-General usage:
->>> gen = MyGenerator(pandoc_ast, language)
-# method for child classes to implement (optional) things like template creation
->>> gen.setup() # set up, if required (always called)
-# convert json of document and write it to basefilename + '.' + format; may
-# raise SubprocessError; the JSON is the Pandoc AST (intermediate file format)
->>> if gen.needs_update(path):
-'''    ast = gen.convert(ast, path)
-# clean up, e.g. deletion of templates. Should be executed even if gen.convert()
-# threw an error
-gen.cleanup()."""
+    General usage:
+    >>> gen = MyGenerator(pandoc_ast, language)
+    # method for child classes to implement (optional) things like template creation
+    >>> gen.setup() # set up, if required (always called)
+    # convert json of document and write it to basefilename + '.' + format; may
+    # raise SubprocessError; the JSON is the Pandoc AST (intermediate file format)
+    >>> if gen.needs_update(path):
+    '''    ast = gen.convert(ast, path)
+    # clean up, e.g. deletion of templates. Should be executed even if gen.convert()
+    # threw an error
+    gen.cleanup().
+    """
 
     FILE_EXTENSION = "None"
     PANDOC_FORMAT_NAME = "plain"
@@ -96,7 +98,8 @@ gen.cleanup()."""
     def convert(self, files, **kwargs):
         """Convert given files using Pandoc.
         files: Pandoc JSON AST (dictionaries)
-        kwargs: filter specific arguments"""
+        kwargs: filter specific arguments
+        """
         pass
 
     def cleanup(self):
@@ -105,7 +108,8 @@ gen.cleanup()."""
     def needs_update(self, path):
         """Returns True, if the given file needs to be converted again. If i.e.
         the output file is newer than the input (MarkDown) file, no conversion
-        is necessary."""
+        is necessary.
+        """
         raise NotImplementedError()
 
     def set_profile(self, profile):
@@ -116,43 +120,26 @@ gen.cleanup()."""
 
 
 def execute(args, stdin=None, cwd=None):
-    """Convenience wrapper to subprocess.Popen). It'll append the process' stderr
-    to the message from the raised exception. Returned is the unicode stdout
-    output of the program. If stdin=some_value, a pipe to the child is opened
-    and the argument passed."""
-    text = None
-    proc = None
-    text = None
-    cwd = cwd if cwd else "."
-    text = ""
+    """Run Pandoc command and return its standard output as text.
+
+    Pipe `stdin` to command, if given. Exchange text as UTF-8, as Pandoc
+    requires. Raise SubprocessError with stderr if command is missing or fails.
+    """
     try:
-        if stdin:
-            proc = subprocess.Popen(
-                args,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                stdin=subprocess.PIPE,
-                cwd=cwd,
-            )
-            text = proc.communicate(stdin.encode(datastructures.get_encoding()))
-        else:
-            proc = subprocess.Popen(
-                args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd
-            )
-            text = proc.communicate()
-    except FileNotFoundError as e:
-        msg = "%s:_: %s %s " % (args[0], str(e), text)
-        raise errors.SubprocessError(args, msg)
-    if not proc:
-        raise ValueError(
-            "No subprocess handle exists, even though it "
-            + "should. That's a bug to be reported."
+        proc = subprocess.Popen(
+            args,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            stdin=subprocess.PIPE if stdin else None,
+            cwd=cwd or ".",
         )
-    ret = proc.wait()
-    if ret:
-        msg = "\n".join(map(datastructures.decode, text))
+    except FileNotFoundError as e:
+        raise errors.SubprocessError(args, f"{args[0]}: {e}") from None
+    output = proc.communicate(stdin.encode("utf-8") if stdin else None)
+    if proc.returncode:
+        msg = "\n".join(map(datastructures.decode, output))
         raise errors.SubprocessError(args, msg)
-    return datastructures.decode(text[0])
+    return datastructures.decode(output[0])
 
 
 def remove_temp(fn):
@@ -171,7 +158,8 @@ def __handle_gladtex_error(error, file_path, dirname):
     """Retrieve formula position from GladTeX' error output, match it
     against the formula of the Markdown document and report it to the
     user.
-    Note: file_path is relative to dirname, so both is required."""
+    Note: file_path is relative to dirname, so both is required.
+    """
     file_path = os.path.join(dirname, file_path)  # full path is better
     try:
         details = dict(
@@ -179,11 +167,14 @@ def __handle_gladtex_error(error, file_path, dirname):
         )
     except ValueError as e:
         # output was not formatted as expected, report that
-        msg = "couldn't parse GladTeX output: %s\noutput: %s" % (str(e), error.message,)
+        msg = "couldn't parse GladTeX output: %s\noutput: %s" % (
+            str(e),
+            error.message,
+        )
         return errors.SubprocessError(error.command, msg, path=dirname)
     if details and "Number" in details and "Message" in details:
         number = int(details["Number"])
-        with open(file_path, "r", encoding="utf-8") as file:
+        with open(file_path, encoding="utf-8") as file:
             paragraphs = mparser.rm_codeblocks(
                 mparser.file2paragraphs(file.read().split("\n"))
             )
@@ -209,7 +200,7 @@ def __handle_gladtex_error(error, file_path, dirname):
 
         # get LaTeX error output
         msg = details["Message"].rstrip().lstrip()
-        msg = "formula: {}\n{}".format(list(formulas.values())[number - 1], msg)
+        msg = f"formula: {list(formulas.values())[number - 1]}\n{msg}"
         e = errors.SubprocessError(error.command, msg, path=file_path)
         e.line = "{}, {}".format(*pos)
         return e

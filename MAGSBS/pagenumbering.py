@@ -19,8 +19,9 @@ def add_page_number(path, line_number):
     page number at the specified line. It parses all page numbers until this
     line and then decides what the next number is and whether it is roman or
     arabic (depending on its predecessors).
-    It does not actually insert the new page number, but returns it, so that it can be inserted."""
-    with open(path, "r", encoding="utf-8") as f:
+    It does not actually insert the new page number, but returns it, so that it can be inserted.
+    """
+    with open(path, encoding="utf-8") as f:
         return add_page_number_from_str(f.read(), line_number, path)
 
 
@@ -32,7 +33,8 @@ def add_page_number_from_str(data, line_number, path=None):
     It does not actually insert the new page number, but returns it, so that it can be inserted.
     Passing a path to the file (or its parent directory) being processed is not
     mandatory, but strongly advised. It is used to load the lecture
-    configuration for localisation."""
+    configuration for localisation.
+    """
     paragraphs = mparser.file2paragraphs(data)
     pagenumbers = mparser.extract_page_numbers_from_par(
         paragraphs, ignore_after_lnum=line_number
@@ -83,7 +85,7 @@ def check_page_numbering(pnums):
     if isinstance(first_num, range) and first_num.start >= first_num.stop:
         # Only allow increasing ranges; reverse range (one simple possible fix).
         start = first_num.stop
-        diff = first_num.start - first_num.stop    # `.start` >= `.stop`
+        diff = first_num.start - first_num.stop  # `.start` >= `.stop`
         erroneous.append((pnums[0], range(start, start + diff) if diff != 0 else start))
 
     for prev, cur in zip(pnums, pnums[1:]):
@@ -97,9 +99,9 @@ def check_page_numbering(pnums):
             # Override expectation with potentially more precise value.
             prev_num = erroneous[-1][1]
 
-        expected = (
-            prev_num.stop if isinstance(prev_num, range) else prev_num
-        ) + 1 * (not different_style)    # Only add one when style stays the same.
+        expected = (prev_num.stop if isinstance(prev_num, range) else prev_num) + 1 * (
+            not different_style
+        )  # Only add one when style stays the same.
 
         cur_num, cur_diff = (
             (cur.number.start, cur.number.stop - cur.number.start)
@@ -114,9 +116,11 @@ def check_page_numbering(pnums):
             # Different style, expected value and correct range.
             continue
 
-        erroneous.append((
-            cur,
-            range(expected, expected + cur_diff) if cur_diff != 0 else expected,
-        ))
+        erroneous.append(
+            (
+                cur,
+                range(expected, expected + cur_diff) if cur_diff != 0 else expected,
+            )
+        )
 
     return erroneous

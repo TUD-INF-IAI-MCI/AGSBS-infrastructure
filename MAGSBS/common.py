@@ -1,4 +1,5 @@
 """This module contains common datastructures, functions and constants."""
+
 # vim: set expandtab sts=4 ts=4 sw=4:
 # This is free software, licensed under the LGPL v3. See the file "COPYING" for
 # details.
@@ -11,7 +12,6 @@ import locale
 import os
 import sys
 import sysconfig
-
 
 VALID_PREFACE_BGN = ["v"]
 VALID_MAIN_BGN = [
@@ -27,6 +27,7 @@ VALID_MAIN_BGN = [
 VALID_APPENDIX_BGN = ["anh"]
 VALID_FILE_BGN = VALID_PREFACE_BGN + VALID_MAIN_BGN + VALID_APPENDIX_BGN
 
+
 def dbg(*text):
     """Output a piece of text if debugging is enabled."""
     if "DEBUG" in os.environ and os.environ["DEBUG"] in ("1", "true"):
@@ -39,15 +40,15 @@ def dbg(*text):
 # pylint: disable=too-few-public-methods
 class Singleton:
     """A non-thread-safe helper class to ease implementing singletons.
-This should be used as a decorator -- not a metaclass -- to the class that
-should be a singleton.
+    This should be used as a decorator -- not a metaclass -- to the class that
+    should be a singleton.
 
-The decorated class can define one `__init__` function that takes only the
-`self` argument. Other than that, there are no restrictions that apply to the
-decorated class.
+    The decorated class can define one `__init__` function that takes only the
+    `self` argument. Other than that, there are no restrictions that apply to the
+    decorated class.
 
-Limitations: The decorated class cannot be inherited from.
-"""
+    Limitations: The decorated class cannot be inherited from.
+    """
 
     def __init__(self, decorated):
         self._decorated = decorated
@@ -55,8 +56,9 @@ Limitations: The decorated class cannot be inherited from.
 
     def __call__(self):
         """Returns the singleton instance. Upon its first call, it creates a
-new instance of the decorated class and calls its `__init__` method.  On all
-subsequent calls, the already created instance is returned.  """
+        new instance of the decorated class and calls its `__init__` method.  On all
+        subsequent calls, the already created instance is returned.
+        """
         if not self._instance:
             self._instance = self._decorated()
         return self._instance
@@ -67,9 +69,7 @@ subsequent calls, the already created instance is returned.  """
 
 def format_warning(warning):
     if not hasattr(warning, "get") or not warning.get("message"):
-        raise TypeError(
-            ('Expected a dictionary with at least a key called "message."')
-        )
+        raise TypeError('Expected a dictionary with at least a key called "message."')
     string = ["Warning: ", warning.pop("message"), "\n"]
     for key, val in warning.items():
         string.append(f"  {key.title()}: {val}\n")
@@ -81,7 +81,8 @@ class WarningRegistry:
     """This globally available class gathers all warnings during the conversion
     process. They are gathered during the conversion process and can be
     retrieved at the end. If they are not requested, they will be displayed when
-    the program exits."""
+    the program exits.
+    """
 
     def __init__(self):
         self.__warnings = []  # lists are actually thread-safe regarding .append
@@ -103,7 +104,8 @@ class WarningRegistry:
 
 def flush_warnings():
     """Print all warnings to stderr which were gathered during execution and
-    have not been retrieved since."""
+    have not been retrieved since.
+    """
     registry = WarningRegistry()
     for warning in registry.get_warnings():
         sys.stderr.write(format_warning(warning))
@@ -122,7 +124,8 @@ def is_valid_file(path):
     """is_valid_file(path)
     Return True if file is a valid fiele as defined in the specifications (e.g.
     it's a chapter, etc.). `path` may be any path, including an absolute path or
-    None."""
+    None.
+    """
     if not path:
         return False
     path = os.path.basename(path)
@@ -140,13 +143,15 @@ def is_lecture_root(directory):
     Algorithm: if dir starts with a valid chapter prefix, it is obviously not.
     for all other cases, try to obtain a list of files and if _one_
     **directory** starts with a chapter prefix, it is a valid chapter root. As
-    an addition, a ".LectureMetaData.dcxml" will also mark a lecture root."""
+    an addition, a ".LectureMetaData.dcxml" will also mark a lecture root.
+    """
     directory = os.path.abspath(directory)
     # if cwd starts with a chapter prefix, it is no lecture root
     if is_valid_file(directory):
         return False
-    subdir = (e for e in os.listdir(directory)
-            if os.path.isdir(os.path.join(directory, e)))
+    subdir = (
+        e for e in os.listdir(directory) if os.path.isdir(os.path.join(directory, e))
+    )
     # if any of the subdirectories is a valid file, it's a lecture root
     if any(directory for directory in subdir if is_valid_file(directory)):
         return True  # at least one chapter, so this is a lecture root
@@ -176,9 +181,11 @@ def is_within_lecture(path):
     if not os.path.exists(path):
         return False
     if os.path.isfile(path):
-        return is_valid_file(parent(path)) \
-                or is_valid_file(parent(parent(path))) \
-                or is_lecture_root(parent(path))
+        return (
+            is_valid_file(parent(path))
+            or is_valid_file(parent(parent(path)))
+            or is_lecture_root(parent(path))
+        )
     # directories:
     return is_valid_file(path) or is_valid_file(parent(path))
 
@@ -187,13 +194,15 @@ def is_within_lecture(path):
 # register atexit hook to flush warnings, if they haven't been queried
 atexit.register(flush_warnings)
 
+
 # pylint: disable=protected-access
 def _get_localedir():
     """Get locale dirs depending on operating system."""
     loc_dirs = []
     # development or pipx paths should take precedence
-    executable_parent_dir = os.path.dirname(os.path.dirname(
-            os.path.abspath(sys.argv[0])))
+    executable_parent_dir = os.path.dirname(
+        os.path.dirname(os.path.abspath(sys.argv[0]))
+    )
     # for development, it might be in `SCRIPT`/../mo
     loc_dirs.append(os.path.join(executable_parent_dir, "mo"))
     # editable installs keep the package in the source tree, so also check the
@@ -208,23 +217,28 @@ def _get_localedir():
         loc_dirs += ["/usr/share/locale", "/usr/local/share/locale"]
     elif sys.platform == "win32":
         # default installer place
-        loc_dirs.append(os.path.join(os.getenv("ProgramData"),
-                "agsbs", "matuc", "locale"))
-    dbg("potential directories with locales:\n  ", '\n  '.join(loc_dirs))
+        loc_dirs.append(
+            os.path.join(os.getenv("ProgramData"), "agsbs", "matuc", "locale")
+        )
+    dbg("potential directories with locales:\n  ", "\n  ".join(loc_dirs))
     locale_dir_with_matuc = None
     for directory in loc_dirs:
         loc_dir_lang = os.path.join(directory, locale.getlocale()[0][:2])
-        if any(file == "matuc.mo" or file == "MAGSBS-matuc.mo"
-                for _d, _ds, files in os.walk(loc_dir_lang) for file in files):
+        if any(
+            file == "matuc.mo" or file == "MAGSBS-matuc.mo"
+            for _d, _ds, files in os.walk(loc_dir_lang)
+            for file in files
+        ):
             locale_dir_with_matuc = directory
             dbg("localisation found in ", locale_dir_with_matuc)
             break
     if not locale_dir_with_matuc and "DEBUG" in os.environ:
         print("No locale found, env vars for debugging: ")
-        for k,v in os.environ.items():
+        for k, v in os.environ.items():
             print(f"{k} = {v}")
-        WarningRegistry().register_warning("Couldn't find 'locale' directory with "
-            "translations.")  # → None
+        WarningRegistry().register_warning(
+            "Couldn't find 'locale' directory with translations."
+        )  # → None
     return locale_dir_with_matuc
 
 
@@ -237,7 +251,9 @@ def setup_i18n():
     trans = None
     try:
         trans = gettext.translation(
-            "matuc", localedir=localedir, languages=[locale.getlocale()[0][:2]],
+            "matuc",
+            localedir=localedir,
+            languages=[locale.getlocale()[0][:2]],
         )
     except (FileNotFoundError, AttributeError):
         trans = gettext.translation("matuc", localedir=localedir, fallback=True)

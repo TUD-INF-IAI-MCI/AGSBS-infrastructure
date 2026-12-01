@@ -43,7 +43,10 @@ class TestLinkChecker(unittest.TestCase):
             line_number=10,
         )
         reference_impl_nok = Reference(
-            Reference.Type.IMPLICIT, False, identifier="incorrect", line_number=12,
+            Reference.Type.IMPLICIT,
+            False,
+            identifier="incorrect",
+            line_number=12,
         )
 
         checker = linkchecker.LinkChecker([reference_2], {})

@@ -1,10 +1,12 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
-import unittest, sys, collections, os, itertools
+import collections
+import itertools
+import sys
+import unittest
 
 sys.path.insert(0, ".")  # just in case
-import MAGSBS.errors as errors
 import MAGSBS.mparser as mp
-from MAGSBS.datastructures import Reference, Heading
+from MAGSBS.datastructures import Heading, Reference
 
 
 def parse_formulas(doc):
@@ -13,7 +15,6 @@ def parse_formulas(doc):
 
 
 class test_mparser(unittest.TestCase):
-
     ##############################################################
     # extract_headings_from_par
     def test_that_an_underlined_h1_is_extracted(self):
@@ -44,7 +45,9 @@ class test_mparser(unittest.TestCase):
         self.assertEqual(len(pnums), 1, "exactly one page number is expected.")
         self.assertEqual(pnums[0].number, range(23, 56))
 
-    def test_that_more_than_one_pnum_is_parsed_and_line_numbers_are_correct(self,):
+    def test_that_more_than_one_pnum_is_parsed_and_line_numbers_are_correct(
+        self,
+    ):
         pars = collections.OrderedDict()
         pars[1] = ["|| - Seite 80 -"]
         pars[3] = ["|| Some text", "hopefully ignored"]
@@ -169,7 +172,9 @@ class test_mparser(unittest.TestCase):
     ############################################################################
     # tests for compute_position()
 
-    def test_that_position_for_formula_at_beginning_of_document_is_correct(self,):
+    def test_that_position_for_formula_at_beginning_of_document_is_correct(
+        self,
+    ):
         self.assertEqual(mp.compute_position(""), 1)
         self.assertEqual(mp.compute_position("", 1), 1)
 
@@ -202,7 +207,9 @@ class test_mparser(unittest.TestCase):
     def test_that_two_formulas_per_line_are_recognized(self):
         formulas = mp.parse_environments("Here is $$\\tau$$ and $$\\pi$$.")
         self.assertEqual(
-            len(formulas.keys()), 2, "expected two formulas, got " + repr(formulas),
+            len(formulas.keys()),
+            2,
+            "expected two formulas, got " + repr(formulas),
         )
         self.assertTrue("\\tau" in formulas.values())
         self.assertTrue("\\pi" in formulas.values())
@@ -431,7 +438,7 @@ class TestCodeBlockRemoval(unittest.TestCase):
         for start in (1, 3, 5):
             self.assertTrue(
                 start in data,
-                "Expected {} in data, but not found.  Got: ".format(start, data),
+                f"Expected {start} in data, but not found.  Got: ",
             )
         self.assertEqual(data[3][0].strip(), "")
 
@@ -450,10 +457,8 @@ class TestLinkParser(unittest.TestCase):
             # first test, if the number of results is as expected
             self.assertTrue(
                 len(outputs[i]) == len(result),
-                '{}: Returned list for string "{}" contains '
-                "({}) reference(s), but ({}) expected.".format(
-                    test_name, inputs[i], len(result), len(outputs[i])
-                ),
+                f'{test_name}: Returned list for string "{inputs[i]}" contains '
+                f"({len(result)}) reference(s), but ({len(outputs[i])}) expected.",
             )
             for j, reference in enumerate(result):
                 self.assertEqual(reference.type, outputs[i][j].type)
@@ -469,12 +474,17 @@ class TestLinkParser(unittest.TestCase):
             'title](http://fsf.org "click here for a good time!").',
             "[Write me!](mailto:sam@green.eggs.ham)",
             "[I'm an inline link](https://www.google.com)",
-            "[I'm inline with title](https://www.google.com" ' "Google\'s Homepage")',
+            "[I'm inline with title](https://www.google.com \"Google's Homepage\")",
         ]
         test_outputs = [
             [
                 Reference(
-                    Reference.Type.INLINE, False, "inline link", "/url", False, 2,
+                    Reference.Type.INLINE,
+                    False,
+                    "inline link",
+                    "/url",
+                    False,
+                    2,
                 ),
                 Reference(
                     Reference.Type.INLINE,
@@ -567,7 +577,12 @@ class TestLinkParser(unittest.TestCase):
             ],
             [
                 Reference(
-                    Reference.Type.EXPLICIT, False, "my label 2", "/foo", False, 1,
+                    Reference.Type.EXPLICIT,
+                    False,
+                    "my label 2",
+                    "/foo",
+                    False,
+                    1,
                 )
             ],
             [
@@ -617,7 +632,7 @@ class TestLinkParser(unittest.TestCase):
         # standalone links are specific types of labeled links
         test_inputs = [
             "See [my website][].",
-            "[1]\n\![test][]\nabc ![test2] def",
+            "[1]\n\\![test][]\nabc ![test2] def",
         ]
         test_outputs = [
             [
@@ -657,7 +672,7 @@ class TestLinkParser(unittest.TestCase):
 
     def test_nested_inlines(self):
         test_inputs = [
-            "[![Bildbeschreibung](bilder/test.jpg)](bild.html#" "title-of-the-graphic)",
+            "[![Bildbeschreibung](bilder/test.jpg)](bild.html#title-of-the-graphic)",
             "[ ![Bildbeschreib](bilder/bild1.PNG) ]"
             "(bilder.html#bildb)\n\n|| - Seite 4 - \nabc"
             "[www.schattauer.de](www.schatt.de)",
@@ -735,10 +750,10 @@ class TestLinkParser(unittest.TestCase):
             '<div><div id="my_ID"/><span></span></div><span/>'
             '<DiV><DIV id="my_id2"><SPAN>[tEst](#TesT)</SPAN></DiV><SPAN/>',
             "Seiten: [[15]](#seite-15--),\n [[20]](#seite-20--)",
-            " \[RT\], errors) or biological (electromyographic \[EMG\]",
-            "[a\[], [\]], [\[\]] and \n[](\])",
-            "[po\\\[abc\\\][d]kus\](normal)",
-            "\![image](google.jpg)",
+            r" \[RT\], errors) or biological (electromyographic \[EMG\]",
+            "[a\\[], [\\]], [\\[\\]] and \n[](\\])",
+            "[po\\\\[abc\\\\][d]kus\\](normal)",
+            r"\![image](google.jpg)",
             r"\\[this\\\[this not\]\\]",
         ]
         test_outputs = [
@@ -746,20 +761,30 @@ class TestLinkParser(unittest.TestCase):
             [Reference(Reference.Type.INLINE, False, "tEst", "#TesT", False, 1)],
             [
                 Reference(
-                    Reference.Type.INLINE, False, "[15]", "#seite-15--", False, 1,
+                    Reference.Type.INLINE,
+                    False,
+                    "[15]",
+                    "#seite-15--",
+                    False,
+                    1,
                 ),
                 Reference(Reference.Type.IMPLICIT, False, "15", None, False, 1),
                 Reference(
-                    Reference.Type.INLINE, False, "[20]", "#seite-20--", False, 2,
+                    Reference.Type.INLINE,
+                    False,
+                    "[20]",
+                    "#seite-20--",
+                    False,
+                    2,
                 ),
                 Reference(Reference.Type.IMPLICIT, False, "20", None, False, 2),
             ],
             [],
             [
-                Reference(Reference.Type.IMPLICIT, False, "a\[", None, False, 1),
-                Reference(Reference.Type.IMPLICIT, False, "\]", None, False, 1),
-                Reference(Reference.Type.IMPLICIT, False, "\[\]", None, False, 1),
-                Reference(Reference.Type.INLINE, False, "", "\]", False, 2),
+                Reference(Reference.Type.IMPLICIT, False, r"a\[", None, False, 1),
+                Reference(Reference.Type.IMPLICIT, False, r"\]", None, False, 1),
+                Reference(Reference.Type.IMPLICIT, False, r"\[\]", None, False, 1),
+                Reference(Reference.Type.INLINE, False, "", r"\]", False, 2),
             ],
             [
                 Reference(
@@ -772,7 +797,16 @@ class TestLinkParser(unittest.TestCase):
                 ),
                 Reference(Reference.Type.IMPLICIT, False, "d", None, False, 1),
             ],
-            [Reference(Reference.Type.INLINE, False, "image", "google.jpg", False, 1,)],
+            [
+                Reference(
+                    Reference.Type.INLINE,
+                    False,
+                    "image",
+                    "google.jpg",
+                    False,
+                    1,
+                )
+            ],
             [
                 Reference(
                     Reference.Type.IMPLICIT,
@@ -828,7 +862,12 @@ class TestLinkParser(unittest.TestCase):
             ],
             [
                 Reference(
-                    Reference.Type.EXPLICIT, False, "^2", "not to be tested", True, 1,
+                    Reference.Type.EXPLICIT,
+                    False,
+                    "^2",
+                    "not to be tested",
+                    True,
+                    1,
                 )
             ],
             [Reference(Reference.Type.EXPLICIT, False, "^3", "test\n", True, 1)],
@@ -847,10 +886,10 @@ class TestLinkParser(unittest.TestCase):
 
     def test_formulas(self):
         test_inputs = [
-            "Formula (e.g. $\sqrt[5]{8547799037)}$.",
+            r"Formula (e.g. $\sqrt[5]{8547799037)}$.",
             "$$ blok formula [no] [detection](test) \n nor [ref]:abc.com $$",
-            "\$ there is [formula] \$",
-            "\$ not even in [link \$ test]: reference",
+            r"\$ there is [formula] \$",
+            r"\$ not even in [link \$ test]: reference",
         ]
         test_outputs = [
             [],
@@ -860,7 +899,7 @@ class TestLinkParser(unittest.TestCase):
                 Reference(
                     Reference.Type.EXPLICIT,
                     False,
-                    "link \$ test",
+                    r"link \$ test",
                     "reference",
                     False,
                     1,
@@ -886,7 +925,7 @@ class TestLinkParser(unittest.TestCase):
 class TestElementsIdsExtractor(unittest.TestCase):
     @staticmethod
     def out_msg(message):
-        return "Result is {}".format(message)
+        return f"Result is {message}"
 
     def test_long_entry(self):
         res = mp.get_html_elements_identifiers(
@@ -901,7 +940,7 @@ class TestElementsIdsExtractor(unittest.TestCase):
 
     def test_no_id_entry(self):
         res = mp.get_html_elements_identifiers(
-            '<div></div><div/><span></span></span><div id=""/>' "<span id=''></span>"
+            "<div></div><div/><span></span></span><div id=\"\"/><span id=''></span>"
         )
         self.assertEqual(res, set(), msg=self.out_msg(res))
 
@@ -919,7 +958,7 @@ class TestElementsIdsExtractor(unittest.TestCase):
 class TestUnnumberedHeadings(unittest.TestCase):
     @staticmethod
     def out_msg(heading):
-        return "Unnumbered detection failed for heading {}".format(heading)
+        return f"Unnumbered detection failed for heading {heading}"
 
     @staticmethod
     def get_res(string):
@@ -930,7 +969,7 @@ class TestUnnumberedHeadings(unittest.TestCase):
     def test_head_label(self):
         test_cases = [
             "H 1 {.unnumbered}",
-            "H2\t\t\\\{-}",
+            "H2\t\t\\\\{-}",
             "H3  {-",
             "H4 {-}",
             "H5 {.class .unnumbered .different}",

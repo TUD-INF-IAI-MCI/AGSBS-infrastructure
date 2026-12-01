@@ -1,4 +1,5 @@
 """HTML output format."""
+
 # vim: set expandtab sts=4 ts=4 sw=4:
 # This is free software, licensed under the LGPL v3. See the file "COPYING" for
 # details.
@@ -9,11 +10,12 @@ import os
 import shutil
 from html import escape
 from xml.etree.ElementTree import Element, tostring
+
 import pandocfilters
+
 from ... import config, datastructures, errors, mparser
 from .. import contentfilter
-from ..formats import execute, ConversionProfile, OutputGenerator
-
+from ..formats import ConversionProfile, OutputGenerator, execute
 
 # pylint: disable=line-too-long
 HTML_CSS = """
@@ -80,7 +82,7 @@ class HtmlConverter(OutputGenerator):
             ]
         except KeyError as e:
             raise errors.ConfigurationError(
-                "The key %s is missing in the configuration." % e.args[0],
+                f"The key {e.args[0]} is missing in the configuration.",
                 meta.get("path"),
             ) from e
         includes.append(
@@ -123,7 +125,10 @@ class HtmlConverter(OutputGenerator):
             frames.append(".frame.%s { border-color: %s; }" % (name, rgb))
             frames.append(
                 '.frame.%s:before { content: "%s: "; }'
-                % (name, start_with_caps(trans.get_translation("%s frame" % name)),)
+                % (
+                    name,
+                    start_with_caps(trans.get_translation("%s frame" % name)),
+                )
             )
             boxes.append(".box.%s { border-color: %s; }" % (name, rgb))
             boxes.append(
@@ -131,16 +136,17 @@ class HtmlConverter(OutputGenerator):
                 % (name, trans.get_translation("%s box" % name))
             )
 
-        styles = [HTML_CSS, '.annotation:before { content: "%s: "; }' % annotation]
+        styles = [HTML_CSS, f'.annotation:before {{ content: "{annotation}: "; }}']
         styles.extend(frames)
         styles.extend(boxes)
+        title = trans.get_translation("title")
         for kind in ("frame", "box"):
             styles.append(
-                'div.%s span.title:before { content: "\\A%s: "; white-space:pre; }'
-                % (kind, trans.get_translation("title"))
+                f'div.{kind} span.title:before {{ content: "\\A{title}: "; '
+                "white-space:pre; }"
             )
             styles.append(
-                'div.%s span.title:after { content: "\\A"; white-space:pre; }' % kind
+                f'div.{kind} span.title:after {{ content: "\\A"; white-space:pre; }}'
             )
         return "\n".join(styles)
 
@@ -153,10 +159,11 @@ class HtmlConverter(OutputGenerator):
         """See super class documentation."""
         from ..converter import Pandoc
 
-        cache, files = Pandoc.get_cache(files)
+        file_cache, files = Pandoc.get_cache(files)
+        document_cache = kwargs.get("document_cache")
         try:
             for file_name in files:
-                self.__convert_document(file_name, cache)
+                self.__convert_document(file_name, file_cache, document_cache)
         except errors.MAGSBS_error as err:
             if not err.path:
                 err.path = file_name
@@ -181,34 +188,51 @@ class HtmlConverter(OutputGenerator):
         raise err from None  # no TB here
 
     # pylint: disable=too-many-locals
-    def __convert_document(self, path, file_cache):
+    def __convert_document(self, path, file_cache, document_cache=None):
         """Convert a document by a given path. It takes a converter which takes
         actual care of the underlying format. The filecache caches the list of
         files in the lecture. The list of files within a lecture is required to
         build navigation links.
         This function also inserts a page navigation bar to navigate between
-        chapters and the table of contents."""
+        chapters and the table of contents.
+        """
         # only convert if output file is newer than input file
         if not self.needs_update(path):
             return
-        with open(path, "r", encoding="utf-8") as file:
-            document = file.read()
-        if not document:
-            return  # skip empty documents
+        if document_cache is None:
+            with open(path, encoding="utf-8") as file:
+                document = file.read()
+            if not document:
+                return  # skip empty documents
+            json_ast = None
+        else:
+            document = None
+            json_ast = document_cache.get_copy(path)
+            if not json_ast or not json_ast.get("blocks"):
+                return  # skip empty documents
         if OutputGenerator.IS_CHAPTER.search(os.path.basename(path)):
             try:
+                page_numbers = (
+                    mparser.extract_page_numbers_from_par(
+                        mparser.file2paragraphs(document)
+                    )
+                    if document is not None
+                    else self.__extract_page_numbers_from_ast(json_ast)
+                )
                 nav_start, nav_end = self.generate_page_navigation(
                     path,
                     file_cache,
-                    mparser.extract_page_numbers_from_par(
-                        mparser.file2paragraphs(document)
-                    ),
+                    page_numbers,
                 )
             except errors.FormattingError as e:
                 e.path = path
                 raise e from None
-            document = "{}\n\n{}\n\n{}\n".format(nav_start, document, nav_end)
-        json_ast = contentfilter.load_pandoc_ast(document)
+            if document is not None:
+                document = f"{nav_start}\n\n{document}\n\n{nav_end}\n"
+            else:
+                self.__add_navigation(json_ast, nav_start, nav_end)
+        if json_ast is None:
+            json_ast = contentfilter.load_pandoc_ast(document)
         json_ast = self.__apply_filters(json_ast, path)
         dirname, filename = os.path.split(path)
         outputf = os.path.splitext(filename)[0] + "." + self.FILE_EXTENSION
@@ -252,10 +276,38 @@ class HtmlConverter(OutputGenerator):
             cwd=dirname,
         )
 
+    @staticmethod
+    def __extract_page_numbers_from_ast(json_ast):
+        page_numbers = []
+        for block in json_ast.get("blocks", []):
+            if not isinstance(block, dict) or block.get("t") != "Para":
+                continue
+            text = pandocfilters.stringify(block.get("c", []))
+            if not text.startswith("||"):
+                continue
+            try:
+                page_number = mparser.pnum_from_str(text)
+            except ValueError as e:
+                raise errors.FormattingError(
+                    "cannot recognize page number", *e.args
+                ) from None
+            if page_number:
+                page_numbers.append(page_number)
+        return page_numbers
+
+    @staticmethod
+    def __add_navigation(json_ast, nav_start, nav_end):
+        start_ast = contentfilter.load_pandoc_ast(nav_start)
+        end_ast = contentfilter.load_pandoc_ast(nav_end)
+        json_ast["blocks"] = (
+            start_ast.get("blocks", []) + json_ast["blocks"] + end_ast.get("blocks", [])
+        )
+
     def __apply_filters(self, json_ast, file_path):
         """Process MAGSBS-specific markdown extensions using Pandoc filters.
         `file_path` is relative to the current directory and points to the file being
-        converted."""
+        converted.
+        """
         try:
             filter_ = None
             fmt = self.PANDOC_FORMAT_NAME
@@ -286,7 +338,8 @@ class HtmlConverter(OutputGenerator):
         page numbers must have the format of mparser.extract_page_numbers_from.
         `conf=` should not be used, it is intended for testing purposes.
         Returned is a tuple with the start and the end navigation bar. The
-        navigation bar itself is a string."""
+        navigation bar itself is a string.
+        """
         if not os.path.exists(file_path):
             raise errors.StructuralError("File doesn't exist", file_path)
         if not file_cache:
@@ -315,18 +368,19 @@ class HtmlConverter(OutputGenerator):
             if not isinstance(pnum, range):
                 pnum = (pnum,)
             return any(
-                num % conf[config.MetaInfo.PageNumberingGap] == 0
-                for num in pnum
+                num % conf[config.MetaInfo.PageNumberingGap] == 0 for num in pnum
             )
+
         page_numbers = [pnum for pnum in page_numbers if is_between_gaps(pnum.number)]
 
         if page_numbers:
             navbar.append(trans.get_translation("pages").title() + ": ")
-            navbar.extend("[[{0}]](#p{0}), ".format(num) for num in page_numbers)
+            navbar.extend(f"[[{num}]](#p{num}), " for num in page_numbers)
             navbar[-1] = navbar[-1][:-2]  # strip ", " from last chunk
         navbar = "".join(navbar)
         chapternav = "[{}](../inhalt.{})".format(
-            trans.get_translation("table of contents").title(), self.FILE_EXTENSION,
+            trans.get_translation("table of contents").title(),
+            self.FILE_EXTENSION,
         )
 
         if previous:
@@ -334,9 +388,9 @@ class HtmlConverter(OutputGenerator):
         if nxt:
             chapternav += "  " + nxt
         # navigation at start of page
-        nav_start = "{0}\n\n{1}\n\n* * * *\n\n\n".format(chapternav, navbar)
+        nav_start = f"{chapternav}\n\n{navbar}\n\n* * * *\n\n\n"
         # navigation bar at end of page
-        nav_end = "\n\n* * * *\n\n{0}\n\n{1}\n".format(navbar, chapternav)
+        nav_end = f"\n\n* * * *\n\n{navbar}\n\n{chapternav}\n"
         return (nav_start, nav_end)
 
     def needs_update(self, path):

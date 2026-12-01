@@ -7,8 +7,9 @@
 
 import os
 import re
+
+from .. import common, config
 from .meta import Mistake, MistakeType, OnelinerMistake
-from .. import config, common
 
 MetaInfo = config.MetaInfo
 
@@ -69,7 +70,8 @@ class LevelOneHeading(Mistake):
 class ItemizeIsParagraph(Mistake):
     """Go through each paragraph and check whether a line is a valid item for
     an itemize environment. If Ignore first and last line of course. If it is,
-    check whether first and last line are valid, else return error."""
+    check whether first and last line are valid, else return error.
+    """
 
     mistake_type = MistakeType.full_file
 
@@ -88,7 +90,8 @@ class ItemizeIsParagraph(Mistake):
     def worker(self, *args):
         """Only mark this as an error, when more than two itemize signs have
         been found at the beginning of a line, so that e.g. a dash which is ust
-        in a text is not recognized as an itemize environment."""
+        in a text is not recognized as an itemize environment.
+        """
         is_item = lambda line: bool(self._itemize_pattern.search(line))
         for start_line, paragraph in args[0].items():
             if not paragraph:
@@ -115,7 +118,8 @@ class ItemizeIsParagraph(Mistake):
 
 class PageNumberWordIsMispelled(Mistake):
     """Sometimes small typos are made when marking a new page. That breaks
-indexing of page numbers."""
+    indexing of page numbers.
+    """
 
     mistake_type = MistakeType.pagenumbers
 
@@ -127,7 +131,7 @@ indexing of page numbers."""
 
     def worker(self, *args):
         for pnum in args[0]:
-            if not pnum.identifier in self.page_identifiers:
+            if pnum.identifier not in self.page_identifiers:
                 err_message = _(
                     'The page number "{}" can\'t be recognised, '
                     "possibly due to a typo, hence it is ignored at the "
@@ -153,9 +157,7 @@ class UniformPagestrings(Mistake):
                 pagenum=first_pnum.identifier, another=later_pnum.identifier
             )
         else:
-            second = _(
-                'First "{pagenum}", but then "{another}" in ' '"{file}".'
-            ).format(
+            second = _('First "{pagenum}", but then "{another}" in "{file}".').format(
                 pagenum=first_pnum.identifier,
                 another=later_pnum.identifier,
                 file=later_fn,
@@ -180,8 +182,9 @@ class UniformPagestrings(Mistake):
 
 class TooManyHeadings(Mistake):
     """Are there too many headings of the same level in a directory next to each
-other? E.g. 40 headings level 2. The number can be controled using
-self.threshold."""
+    other? E.g. 40 headings level 2. The number can be controled using
+    self.threshold.
+    """
 
     mistake_type = MistakeType.headings_dir
 
@@ -220,7 +223,8 @@ self.threshold."""
 class ForgottenNumberInPageNumber(Mistake):
     """This is not a oneliner, because it is more efficient to go though all
     paragraphs and check for paragraphs with length 1 instead of iterating
-    through *all* lines."""
+    through *all* lines.
+    """
 
     mistake_type = MistakeType.full_file
     PAGE_IDENTIFICATION = re.compile(r"^\|\|\s+-\s+\w+\s+(.*?)\s*-\s*$")
@@ -254,7 +258,8 @@ class ForgottenNumberInPageNumber(Mistake):
 
 class PageNumbersWithoutDashes(Mistake):
     """Page number should look like "|| - page 8 -", people sometimes write
-"|| page 8"."""
+    "|| page 8".
+    """
 
     mistake_type = MistakeType.full_file
 
@@ -304,10 +309,7 @@ class DoNotEmbedHtml(OnelinerMistake):
                 )
             else:
                 return self.error(
-                    _(
-                        "It is not allowed to use HTML tags, "
-                        "except for div and span."
-                    ),
+                    _("It is not allowed to use HTML tags, except for div and span."),
                     lnum=num,
                     pos=pos_on_line,
                 )
@@ -340,7 +342,7 @@ class HeadingsUseEitherUnderliningOrHashes(Mistake):
         for heading in args[0]:
             if heading.get_text().startswith("#"):
                 return self.error(
-                    _("The heading was underlined and also " "marked with #'s."),
+                    _("The heading was underlined and also marked with #'s."),
                     lnum=heading.get_line_number(),
                 )
 
@@ -355,7 +357,9 @@ class ParagraphMayNotEndOnBackslash(Mistake):
 
         -   item one
         -   item two
-        ~~~~"""
+        ~~~~
+    """
+
     mistake_type = MistakeType.full_file
 
     def worker(self, *args):
@@ -375,7 +379,7 @@ class DetectStrayingDollars(OnelinerMistake):
     """An uneven number of dollar signs can indicate either a multi-line formula enclosed by only $...$ or a forgotten closing formula. Both is errorneous."""
 
     def check(self, lnum, line):
-        if not "$" in line:
+        if "$" not in line:
             return
         line = line.replace("$$", "").replace("\\$", "")
         # count single $-signs
@@ -405,8 +409,8 @@ class TextInItemizeShouldntStartWithItemizeCharacter(Mistake):
             -   item 2
             - + much more items
 
-This will lead to Pandoc identifying these as sublists.
-"""
+    This will lead to Pandoc identifying these as sublists.
+    """
 
     mistake_type = MistakeType.full_file
 
@@ -498,7 +502,7 @@ class BrokenImageLinksAreDetected(OnelinerMistake):
         if self._pattern.search(line.lower()):
             # check whether ! [ ] ( ) are all in the line, if so, it's a false positive
             for punct in ["(", ")", "[", "]", "!"]:
-                if not punct in line:
+                if punct not in line:
                     return self.error(
                         _(
                             "The included image is using wrong "
@@ -511,7 +515,8 @@ class BrokenImageLinksAreDetected(OnelinerMistake):
 class HyphensFromJustifiedTextWereRemoved(Mistake):
     """When copy-pasting text from i.e. PDFs, it is easy to forget to remove
     the hyphenation at the end of the line. This checker attempts to warn in
-    the obvious cases."""
+    the obvious cases.
+    """
 
     HYPHENS = ["-", "\xad"]
     mistake_type = MistakeType.full_file
@@ -578,7 +583,7 @@ class DetectEmptyImageDescriptions(Mistake):
         if not imgdesc:
             return
         path, headings = imgdesc[0]
-        with open(path, "r", encoding="utf-8") as file:
+        with open(path, encoding="utf-8") as file:
             lines = file.readlines()
 
         headings = [h for h in headings if h.get_level() > 1]  # ignore level 1 headings
@@ -596,5 +601,7 @@ class DetectEmptyImageDescriptions(Mistake):
                     break
             if not image_description_found:
                 return self.error(
-                    _("No image description provided."), lnum=start_line, path=path,
+                    _("No image description provided."),
+                    lnum=start_line,
+                    path=path,
                 )

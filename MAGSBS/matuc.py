@@ -17,13 +17,15 @@ import sys
 import textwrap
 
 try:
-    import MAGSBS
     import matuc_impl
+
+    import MAGSBS
 except (SystemError, ModuleNotFoundError):
     # usually happens when executing from source
     try:
-        import MAGSBS
         from matuc_impl import matuc_impl
+
+        import MAGSBS
     except ModuleNotFoundError:
         sys.path.append(".")
         import MAGSBS
@@ -37,7 +39,9 @@ def get_terminal_size():
 
     def ioctl_GWINSZ(fd):
         try:
-            import fcntl, termios, struct
+            import fcntl
+            import struct
+            import termios
 
             cr = struct.unpack("hh", fcntl.ioctl(fd, termios.TIOCGWINSZ, "1234"))
         except:
@@ -102,7 +106,8 @@ class TextFormatter(matuc_impl.OutputFormatter):
     def format_recursive(self, obj, indent):
         """Format a JSON-alike structure (dicts and lists containing dicts,
         lists, strings or integers) to a nice and structured text
-        version."""
+        version.
+        """
         if not obj:
             return []
         elif isinstance(obj, (str, bool, float, int)):
@@ -159,7 +164,8 @@ class TextFormatter(matuc_impl.OutputFormatter):
 
     def clear(self):
         """Clear the screen. There is no easy cross-platform way, so try to use
-        cls/clear."""
+        cls/clear.
+        """
         if sys.platform.startswith("win"):
             os.system("cmd /c cls")
         elif shutil.which("clear"):

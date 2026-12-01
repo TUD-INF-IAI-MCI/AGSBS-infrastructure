@@ -22,22 +22,20 @@ run-function then implements the checking.
 All mistakes take a list of arguments (which depends on the set type, see
 MistakeType) and return a tuple with (line_number, detailed_error_text_German).
 
-For the documentation of the mistake types, see the appropriate class."""
+For the documentation of the mistake types, see the appropriate class.
+"""
 
-import os
 import collections
+import os
 from xml.etree import ElementTree as ET
-from .. import config
-from .. import errors
-from .. import filesystem as filesystem
-from .. import mparser
-from .. import roman
 
+from .. import config, errors, mparser, roman
+from .. import filesystem as filesystem
 from .all_formats import *
 from .latex import *
+from .linkchecker import LinkChecker, extract_links
 from .markdown import *
 from .meta import *
-from .linkchecker import LinkChecker, extract_links
 
 
 class Mistkerl:
@@ -90,7 +88,8 @@ class Mistkerl:
 
     def get_issues(self, required_type, fname=None):
         """Instanciate issue classes and filter for their configured file
-        extension."""
+        extension.
+        """
         extension = os.path.splitext(fname)[1].replace(".", "") if fname else "md"
         issues = (i for i in self.__issues if i.mistake_type == required_type)
         return list(
@@ -101,7 +100,8 @@ class Mistkerl:
 
     def run(self, path):
         """Take either a file and run checks or do the same for a directory
-        recursively."""
+        recursively.
+        """
         file_tree = [(None, [], [])]  # empty os.walk()-alike data structure
         if os.path.isfile(path):
             file_tree = [[os.path.dirname(path), [], [os.path.basename(path)]]]
@@ -155,7 +155,7 @@ class Mistkerl:
             return
         if not isinstance(err, ErrorMessage):
             raise TypeError(
-                "Errors may only be of type ErrorMessage, got '{}'".format(str(err))
+                f"Errors may only be of type ErrorMessage, got '{str(err)}'"
             )
         if not err.path:
             err.path = path
@@ -165,7 +165,8 @@ class Mistkerl:
 
     def __run_filters_on_file(self, file_path, paragraphs):
         """Execute all filters which operate on one file. Also exclue filters
-            which do not match for the file ending."""
+        which do not match for the file ending.
+        """
         # check whether file is too long
         self.__append_error(
             file_path, self.check_for_overlong_files(file_path, paragraphs)
@@ -212,7 +213,8 @@ class Mistkerl:
         """This method runs the linkchecker. First, it extracts the references
         using extract_references function. Then it executes all checks of
         links in references and their identifiers. Detected errors are
-        reported using append_error method. """
+        reported using append_error method.
+        """
         reference_list = extract_links(file_tree)
         reference_check = LinkChecker(reference_list, self.__cached_headings)
         reference_check.run_checks()
@@ -242,7 +244,7 @@ class Mistkerl:
             except ET.ParseError as e:
                 pos = e.position
                 mistake = ErrorMessage(
-                    _("The configuration could not be read: " "{reason}").format(
+                    _("The configuration could not be read: {reason}").format(
                         e.args[0]
                     ),
                     pos[0],

@@ -3,13 +3,15 @@ import os
 import shutil
 import tempfile
 import unittest
+
 from MAGSBS.common import is_within_lecture
 
 
 def touch(path):
     """Create the path recursively. If the argument string does not end on a
     slash, it is taken as file name and created as an empty file below the
-    prefix."""
+    prefix.
+    """
     if path.endswith("/"):
         os.makedirs(path, exist_ok=True)
     else:

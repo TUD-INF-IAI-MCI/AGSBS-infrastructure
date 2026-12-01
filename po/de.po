@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-21 20:07+0200\n"
+"POT-Creation-Date: 2026-12-01 09:01+0100\n"
 "PO-Revision-Date: 2019-08-09 12:02+0200\n"
 "Last-Translator: Sebastian Humenda shumenda@tudos.org\n"
 "Language-Team: TUD\n"
@@ -16,7 +16,7 @@ msgstr ""
 "X-Generator: Poedit 2.2.3\n"
 "Generated-By: pygettext.py 1.5\n"
 
-#: MAGSBS/config.py:219
+#: MAGSBS/config.py:224
 #, python-format
 msgid ""
 "Unknown key %s, skipping. Please update the configuration and rerun the "
@@ -25,21 +25,21 @@ msgstr ""
 "Unbekannter Schlüsselbegriff %s, wird ignoriert. Bitte aktualisieren Sie die "
 "Konfiguration und wiederholen Sie dann diese Operation."
 
-#: MAGSBS/config.py:236
+#: MAGSBS/config.py:239
 #, python-brace-format
-msgid "has invalid, non-numerical value of {value}"
-msgstr "hat den ungültigen, nicht numerischen Wert {value}"
+msgid "Option {tag} has invalid, non-numerical value of {value}"
+msgstr "Option {tag} hat den ungültigen, nicht numerischen Wert {value}"
 
-#: MAGSBS/config.py:243
+#: MAGSBS/config.py:247
 msgid "Malformed XML in configuration: "
 msgstr "Fehlerhaftes XML in der Konfiguration: "
 
-#: MAGSBS/config.py:255
+#: MAGSBS/config.py:259
 #, python-brace-format
 msgid "invalid version number: {}"
 msgstr "ungültige Versionsnummer: {}"
 
-#: MAGSBS/config.py:275
+#: MAGSBS/config.py:281
 #, python-brace-format
 msgid ""
 "Matuc is too old, the configuration requires version {}, but version {} is "
@@ -48,38 +48,53 @@ msgstr ""
 "Matuc ist zu alt. Die Konfiguration benötigt Version {}, es läuft aber "
 "Version {}."
 
-#: MAGSBS/config.py:293
+#: MAGSBS/config.py:299
 #, python-brace-format
 msgid "Option {} couldn't be converted to a number: {}"
 msgstr "Option {} konnte nicht zu einer Zahl konvertiert werden: {}"
 
-#: MAGSBS/config.py:299
+#: MAGSBS/config.py:303
 #, python-format
 msgid "the key %s is unknown"
 msgstr "der Schlüsselbegriff %s ist nicht bekannt"
 
-#: MAGSBS/config.py:357
+#: MAGSBS/config.py:360
+#, python-brace-format
+msgid "{path}: File must be encoded in UTF-8"
+msgstr "{path}: Datei muss in UTF-8 kodiert sein"
+
+#: MAGSBS/config.py:364
 msgid "Configuration errorneous: "
 msgstr "Fehlerhafte Konfiguration: "
 
-#: MAGSBS/datastructures.py:230
+#: MAGSBS/config.py:483
+#, python-brace-format
+msgid "unsupported language {lang}; known languages: {languages}"
+msgstr "unbekannte Sprache {lang}; bekannte Sprachen: {languages}"
+
+#: MAGSBS/datastructures.py:238
 msgid "the file does not follow naming conventions"
 msgstr "die Datei folgt nicht den Namenskonventionen"
 
-#: MAGSBS/errors.py:92
+#: MAGSBS/errors.py:73
+#, python-brace-format
+msgid "error while running: {command}"
+msgstr "Fehler beim Ausführen von: {command}"
+
+#: MAGSBS/errors.py:96
 msgid "in configuration from"
 msgstr "in Konfiguration unter"
 
-#: MAGSBS/errors.py:94
+#: MAGSBS/errors.py:98
 msgid "in configuration"
 msgstr "in Konfiguration"
 
-#: MAGSBS/errors.py:110
+#: MAGSBS/errors.py:115
 #, python-format
 msgid "erroneous structure in %s: "
 msgstr "fehlerhafte Struktur in %s: "
 
-#: MAGSBS/errors.py:130
+#: MAGSBS/errors.py:136
 #, python-brace-format
 msgid "error in {path}"
 msgstr "Fehler in {path}"
@@ -88,36 +103,41 @@ msgstr "Fehler in {path}"
 msgid "images"
 msgstr "Bilder"
 
-#: MAGSBS/factories.py:83
+#: MAGSBS/factories.py:84
 msgid "external image description"
 msgstr "ausgelagerte Bildbeschreibung"
 
-#: MAGSBS/factories.py:103
+#: MAGSBS/factories.py:104
 msgid "description of image"
 msgstr "Bildbeschreibung"
 
-#: MAGSBS/filesystem.py:149
+#: MAGSBS/filesystem.py:152
 msgid "chapter"
 msgstr "Kapitel"
 
-#: MAGSBS/filesystem.py:151
+#: MAGSBS/filesystem.py:154
 msgid "paper"
 msgstr "Blatt"
 
-#: MAGSBS/filesystem.py:159 MAGSBS/filesystem.py:161
+#: MAGSBS/filesystem.py:162 MAGSBS/filesystem.py:164
 msgid "image descriptions"
 msgstr "Bildbeschreibungen"
 
-#: MAGSBS/matuc_impl.py:44
+#: MAGSBS/matuc_impl.py:46
+#, python-brace-format
+msgid "{PROCNAME} <command> <options>"
+msgstr "{PROCNAME} <command> <options>"
+
+#: MAGSBS/matuc_impl.py:48
 msgid "<command> determines which action to take."
 msgstr "<Kommando> wählt die auszuführende Aktion aus."
 
-#: MAGSBS/matuc_impl.py:45
+#: MAGSBS/matuc_impl.py:50
 #, python-brace-format
 msgid "Use {PROCNAME} <command> -h for help on each command."
 msgstr "Nutzen Sie {PROCNAME} <command> -h für weitere Hilfe zum Kommando."
 
-#: MAGSBS/matuc_impl.py:46
+#: MAGSBS/matuc_impl.py:54
 msgid ""
 "Available commands are:\n"
 "\n"
@@ -148,24 +168,24 @@ msgstr ""
 "toc             - generiere ein Inhaltsverzeichnis\n"
 "version         - gib die Programmversion aus\n"
 
-#: MAGSBS/matuc_impl.py:189
+#: MAGSBS/matuc_impl.py:203
 #, python-format
 msgid "Invalid command: %s"
 msgstr "Ungültiges Kommando: %s"
 
-#: MAGSBS/matuc_impl.py:200
+#: MAGSBS/matuc_impl.py:216
 msgid "Generate table of contents."
 msgstr "Generiere Inhaltsverzeichnis"
 
-#: MAGSBS/matuc_impl.py:206
+#: MAGSBS/matuc_impl.py:222
 msgid "write output to file instead of stdout"
 msgstr "schreibe die Ausgabe in eine Datei statt nach stdout"
 
-#: MAGSBS/matuc_impl.py:211
+#: MAGSBS/matuc_impl.py:227
 msgid "material directory (containing chapters)"
 msgstr "Materialverzeichnis mit Kapiteln"
 
-#: MAGSBS/matuc_impl.py:242
+#: MAGSBS/matuc_impl.py:258
 msgid ""
 "Allowed subcommands are `show`, `update` and `init`.\n"
 "`show` shows the current configuration settings, default values if none "
@@ -196,7 +216,7 @@ msgstr ""
 "Das ist nützlich, wenn Sie Konfigurationen in Unterverzeichnissen anlegen\n"
 "wollen oder ein neues Projekt anlegen."
 
-#: MAGSBS/matuc_impl.py:258
+#: MAGSBS/matuc_impl.py:274
 msgid ""
 "insert \"A\" as prefix for each chapter number in the appendix and omit the "
 "header \"appendix\""
@@ -204,62 +224,62 @@ msgstr ""
 "füge \"A\" als Präfix für jede Kapitelnummer im Anhang hinzu und lasse die "
 "Überschrift \"Anhang\" weg"
 
-#: MAGSBS/matuc_impl.py:265
+#: MAGSBS/matuc_impl.py:281
 msgid "set author of source document"
 msgstr "setze Autor im Quelldokument"
 
-#: MAGSBS/matuc_impl.py:270
+#: MAGSBS/matuc_impl.py:286
 msgid "set project editor"
 msgstr "setze Bearbeiter des Projektes"
 
-#: MAGSBS/matuc_impl.py:277
+#: MAGSBS/matuc_impl.py:293
 msgid "set institution (default TU Dresden)"
 msgstr "setze Institution (Standard TU Dresden)"
 
-#: MAGSBS/matuc_impl.py:284
+#: MAGSBS/matuc_impl.py:300
 msgid "set title of project (first heading level 1 by default)"
 msgstr "setze Titel des Projektes (Standardwert erste Überschrift Ebene 1)"
 
-#: MAGSBS/matuc_impl.py:291
+#: MAGSBS/matuc_impl.py:307
 msgid "set document language (de by default)"
 msgstr "setze Sprache der Dokumente (Standardwert de)"
 
-#: MAGSBS/matuc_impl.py:299
+#: MAGSBS/matuc_impl.py:315
 msgid "specify gap between page numbering links in navigation bar (default: 5)"
 msgstr ""
 "setze Abstand zwischen Seitenzahlen in der Navigationsleiste (Standardwert 5)"
 
-#: MAGSBS/matuc_impl.py:308
+#: MAGSBS/matuc_impl.py:324
 msgid "set information about source document"
 msgstr "setze Informationen über Quelldokument"
 
-#: MAGSBS/matuc_impl.py:315
+#: MAGSBS/matuc_impl.py:331
 msgid "set semester of edit (will be guessed otherwise)"
 msgstr ""
 "setze das Semester, in dem die Bearbeitung stattfand (ansonsten wird es "
 "geraten)"
 
-#: MAGSBS/matuc_impl.py:322
+#: MAGSBS/matuc_impl.py:338
 msgid "limit the heading depth for the table of contents"
 msgstr "begrenze Tiefe der Überschriften im Inhaltsverzeichnis"
 
-#: MAGSBS/matuc_impl.py:329
+#: MAGSBS/matuc_impl.py:345
 msgid "set working group"
 msgstr "setze Arbeitsgruppe"
 
-#: MAGSBS/matuc_impl.py:335
+#: MAGSBS/matuc_impl.py:351
 msgid "Error: no subcommand specified."
 msgstr "Fehler: kein Unterkommando angegeben."
 
-#: MAGSBS/matuc_impl.py:354
+#: MAGSBS/matuc_impl.py:370
 msgid "Current settings"
 msgstr "Aktuelle Einstellungen"
 
-#: MAGSBS/matuc_impl.py:364
+#: MAGSBS/matuc_impl.py:380
 msgid "New settings"
 msgstr "Neue Einstellungen"
 
-#: MAGSBS/matuc_impl.py:373
+#: MAGSBS/matuc_impl.py:389
 msgid ""
 "Converts a file or directory containing a project.\n"
 "\n"
@@ -271,20 +291,20 @@ msgstr ""
 "Falls ein Verzeichnis übergeben wird, werden weitere Schritte wie die "
 "Generierung des Inhaltsverzeichnisses ausgeführt."
 
-#: MAGSBS/matuc_impl.py:381
+#: MAGSBS/matuc_impl.py:397
 msgid "select output format (html or epub, default html)"
 msgstr "wähle Ausgabeformat (html oder epub, Standardwert html)"
 
-#: MAGSBS/matuc_impl.py:385
+#: MAGSBS/matuc_impl.py:401
 msgid "path to input file or directory"
 msgstr "Pfad zur Eingabedatei oder -verzeichnis"
 
-#: MAGSBS/matuc_impl.py:389
+#: MAGSBS/matuc_impl.py:405
 #, python-format
 msgid "file or directory not found: %s"
 msgstr "Datei oder Verzeichnis nicht gefunden: %s"
 
-#: MAGSBS/matuc_impl.py:417
+#: MAGSBS/matuc_impl.py:433
 msgid ""
 "The working directory must be within a project; the image path must be "
 "relative to the current working directory."
@@ -292,23 +312,23 @@ msgstr ""
 "Das Arbeitsverzeichnis muss innerhalb eines Projektes sein; der Bildpfad "
 "muss relativ zum Arbeitsverzeichnis sein."
 
-#: MAGSBS/matuc_impl.py:426
+#: MAGSBS/matuc_impl.py:442
 msgid "image description string (- for reading stdin)"
 msgstr "Zeichenkette für Bildbeschreibung (- für stdin)"
 
-#: MAGSBS/matuc_impl.py:436
+#: MAGSBS/matuc_impl.py:452
 msgid "outsource image descriptions regardless of their length"
 msgstr "lagere Bildbeschreibungen immer aus, unabhängig von ihrer Länge"
 
-#: MAGSBS/matuc_impl.py:443
+#: MAGSBS/matuc_impl.py:459
 msgid "set title for outsourced images (mandatory if outsourced)"
 msgstr "setze Titel für ausgelagerte Bilder (erforderlich, wenn ausgelagert)"
 
-#: MAGSBS/matuc_impl.py:448
+#: MAGSBS/matuc_impl.py:464
 msgid "no path specified"
 msgstr "kein Pfad angegeben"
 
-#: MAGSBS/matuc_impl.py:469
+#: MAGSBS/matuc_impl.py:485
 #, python-brace-format
 msgid ""
 "Usage: {} iswithinlecture <path>\n"
@@ -320,47 +340,47 @@ msgstr ""
 "Prüft, ob die angegebene Datei oder das Verzeichnis Teil einer Vorlesung "
 "ist.\n"
 
-#: MAGSBS/matuc_impl.py:473
+#: MAGSBS/matuc_impl.py:489
 msgid "path required"
 msgstr "Pfad erforderlich"
 
-#: MAGSBS/matuc_impl.py:477
+#: MAGSBS/matuc_impl.py:493
 msgid "only one path at a time allowed."
 msgstr "Nur ein Pfad ist gleichzeitig erlaubt."
 
-#: MAGSBS/matuc_impl.py:490
+#: MAGSBS/matuc_impl.py:506
 msgid "Initialize a new lecture material or book directory."
 msgstr "Neues Lehrmaterial oder Buch anlegen."
 
-#: MAGSBS/matuc_impl.py:498
+#: MAGSBS/matuc_impl.py:514
 msgid "number of appendix chapters (default 0)"
 msgstr "Anzahl der Kapitel im Anhang (Standardwert 0)"
 
-#: MAGSBS/matuc_impl.py:506
+#: MAGSBS/matuc_impl.py:522
 msgid "number of chapters (default 2)"
 msgstr "Anzahl der Kapitel (Standardwert 2)"
 
-#: MAGSBS/matuc_impl.py:513
+#: MAGSBS/matuc_impl.py:529
 msgid "add a preface (default no)\")"
 msgstr "füge ein Vorwort hinzu (Standardmäßig keins)"
 
-#: MAGSBS/matuc_impl.py:520
+#: MAGSBS/matuc_impl.py:536
 msgid "if set, blattxx will be used instead of kxx"
 msgstr "falls angegeben, wird blattxx statt kxx verwendet"
 
-#: MAGSBS/matuc_impl.py:523
+#: MAGSBS/matuc_impl.py:539
 msgid "set language (default de)"
 msgstr "setze Sprache (Standardwert de)"
 
-#: MAGSBS/matuc_impl.py:526
+#: MAGSBS/matuc_impl.py:542
 msgid "new directory to create project in"
 msgstr "neues Verzeichnis, in dem ein Projekt angelegt wird"
 
-#: MAGSBS/matuc_impl.py:537
+#: MAGSBS/matuc_impl.py:553
 msgid "The number of chapters and appendix chapters must be integers."
 msgstr "Die Anzahl der Kapitel und Anhangskapitel müssen ganze Zahlen sein."
 
-#: MAGSBS/matuc_impl.py:551
+#: MAGSBS/matuc_impl.py:567
 msgid ""
 "\n"
 "        Run \"mistkerl\", a quality assurance helper. It checks for common "
@@ -373,15 +393,15 @@ msgstr ""
 "barrierefreie Markdown-Dokumente auf häufige Fehler und gibt diese auf der "
 "Kommandozeile aus."
 
-#: MAGSBS/matuc_impl.py:562
+#: MAGSBS/matuc_impl.py:578
 msgid "Sort critical errors first"
 msgstr "Sortiere kritische Fehler zuerst"
 
-#: MAGSBS/matuc_impl.py:568
+#: MAGSBS/matuc_impl.py:584
 msgid "use less blank lines in output"
 msgstr "unterdrücke Leerzeilen in der Ausgabe"
 
-#: MAGSBS/matuc_impl.py:575
+#: MAGSBS/matuc_impl.py:591
 msgid ""
 "open a console-only live view, refreshing the list of errors every few "
 "seconds"
@@ -389,24 +409,24 @@ msgstr ""
 "öffne eine reine Kommandozeilenansicht, welche im Abstand mehrerer Sekunden "
 "die Fehlerliste aktualisiert."
 
-#: MAGSBS/matuc_impl.py:580
+#: MAGSBS/matuc_impl.py:598
 msgid "specify file or directory to be checked"
 msgstr "Zu prüfende Datei oder Verzeichnis angeben"
 
-#: MAGSBS/matuc_impl.py:585
+#: MAGSBS/matuc_impl.py:603
 msgid "input file name required."
 msgstr "Eingabedateiname erforderlich."
 
-#: MAGSBS/matuc_impl.py:589
+#: MAGSBS/matuc_impl.py:607
 #, python-format
 msgid "Error: %s does not exist."
 msgstr "Fehler: %s existiert nicht."
 
-#: MAGSBS/matuc_impl.py:597
+#: MAGSBS/matuc_impl.py:615
 msgid "No errors found. Hopefully there are none :-)."
 msgstr "Keine Fehler gefunden. Hoffentlich gibt es keine :-)."
 
-#: MAGSBS/matuc_impl.py:643
+#: MAGSBS/matuc_impl.py:662
 msgid ""
 "Generate a page number for a given context. A context consists of a line and "
 "a file. The enumeration will happen automatically (including distinction "
@@ -422,11 +442,11 @@ msgstr ""
 "sondern auf der Standardausgabe ausgegeben. Dies ist für Anwendungen "
 "gedacht, die Matuc einbetten wollen."
 
-#: MAGSBS/matuc_impl.py:658 MAGSBS/matuc_impl.py:747
+#: MAGSBS/matuc_impl.py:676 MAGSBS/matuc_impl.py:763
 msgid "read from specified path instead of reading from standard input"
 msgstr "lies angegebenen Pfad ein, anstatt von der Standardeingabe"
 
-#: MAGSBS/matuc_impl.py:667
+#: MAGSBS/matuc_impl.py:684
 msgid ""
 "read from specified path instead of reading from standard input and write "
 "result back to file; this could lead to race conditions on concurrent "
@@ -436,36 +456,36 @@ msgstr ""
 "Ergebnis in die Datei zurück; dies kann bei gleichzeitigen Änderungen zu "
 "Race Conditions führen"
 
-#: MAGSBS/matuc_impl.py:677
+#: MAGSBS/matuc_impl.py:694
 msgid ""
 "Path to load configuration from. This can be either a file or a directory. "
 "If -f is given, the path is used as input file (by default, input is read "
 "from stdin)"
 msgstr ""
-"Pfad, von dem die Konfiguration geladen werden soll. Dies kann entweder "
-"eine Datei oder ein Verzeichnis sein. Wird -f angegeben, wird der Pfad als "
+"Pfad, von dem die Konfiguration geladen werden soll. Dies kann entweder eine "
+"Datei oder ein Verzeichnis sein. Wird -f angegeben, wird der Pfad als "
 "Eingabedatei verwendet; standardmäßig wird die Eingabe von stdin gelesen."
 
-#: MAGSBS/matuc_impl.py:685
+#: MAGSBS/matuc_impl.py:702
 msgid "Line number for which to generate the page number"
 msgstr "Zeilennummer für welche eine Seitenzahl generiert werden soll"
 
-#: MAGSBS/matuc_impl.py:691 MAGSBS/matuc_impl.py:768
+#: MAGSBS/matuc_impl.py:708 MAGSBS/matuc_impl.py:781
 msgid "Given path has to exist."
 msgstr "Der angegebene Pfad existiert nicht."
 
-#: MAGSBS/matuc_impl.py:696
+#: MAGSBS/matuc_impl.py:713
 msgid "Argument 2 is not a number."
 msgstr "Parameter 2 ist keine Zahl."
 
-#: MAGSBS/matuc_impl.py:704
+#: MAGSBS/matuc_impl.py:721
 msgid ""
 "Given path is not a file, but reading from it with -f has been requested."
 msgstr ""
 "Der angegebene Pfad ist keine Datei, aber Einlesen der Datei mit -f "
 "erfordert eine Datei."
 
-#: MAGSBS/matuc_impl.py:736
+#: MAGSBS/matuc_impl.py:753
 msgid ""
 "Check the page numbers of a document and warn / fix the page numbering, if "
 "the numbers do not strictly increase by one.\n"
@@ -475,21 +495,22 @@ msgstr ""
 "Seitenzahlen, wenn die Nummer nicht genau um eins erhöht wurde.\n"
 "Dieser Befehl liest standardmäßig von stdin, siehe -f."
 
-#: MAGSBS/matuc_impl.py:755
+#: MAGSBS/matuc_impl.py:769
 msgid "if -f is given, replace the page numbering in the file in-place"
 msgstr ""
 "wenn -f angegeben ist, ersetze die Seitennummerierung direkt in der Datei"
 
-#: MAGSBS/matuc_impl.py:763
+#: MAGSBS/matuc_impl.py:776
 msgid "In-place modifications requested, but no file given."
-msgstr "Direkte Änderungen in der Datei angefordert, aber keine Datei angegeben."
+msgstr ""
+"Direkte Änderungen in der Datei angefordert, aber keine Datei angegeben."
 
-#: MAGSBS/pandoc/contentfilter.py:410
+#: MAGSBS/pandoc/contentfilter.py:419
 #, python-brace-format
 msgid "Incorrect formula: {reason}"
 msgstr "Fehlerhafte Formel: {reason}"
 
-#: MAGSBS/pandoc/formats.py:201
+#: MAGSBS/pandoc/formats.py:210
 msgid ""
 "LaTeX reported an error while converting a fomrula. Unfortunately, "
 "improperly closed formula environments exist, therefore it cannot be "
@@ -501,21 +522,21 @@ msgstr ""
 "ermittelt werden, welche Formel fehlerhaft ist. Bitte lesen Sie das Dokument "
 "erneut und korrigieren Sie ungeschlossene Formelumgebungen."
 
-#: MAGSBS/pandoc/output_formats/epub.py:97
-#: MAGSBS/pandoc/output_formats/html.py:93
+#: MAGSBS/pandoc/output_formats/epub.py:100
+#: MAGSBS/pandoc/output_formats/html.py:96
 msgid "You need to have Pandoc installed."
 msgstr "Sie müssen Pandoc installiert haben."
 
-#: MAGSBS/quality_assurance/all_formats.py:29
+#: MAGSBS/quality_assurance/all_formats.py:33
 #, python-brace-format
 msgid ""
-"Error in the lecture configuration: the value {} is unset, thefefore the "
+"Error in the lecture configuration: the value {} is unset, therefore the "
 "meta data in the HTML files cannot be generated."
 msgstr ""
 "Fehler in der Konfiguration: Der Wert {} ist nicht gesetzt, wodurch die "
 "Kopfdaten in den HTML-Dateien nicht erzeugt werden können."
 
-#: MAGSBS/quality_assurance/all_formats.py:61
+#: MAGSBS/quality_assurance/all_formats.py:66
 msgid ""
 "Incorrectly formatted umlauts have been found. This usually happens when "
 "copying texts from PDFs. This makes text nearly impossible to read."
@@ -524,7 +545,7 @@ msgstr ""
 "Text aus PDF-Dateien kopiert wird. Das macht den Text allerdings schwer "
 "leserlich."
 
-#: MAGSBS/quality_assurance/all_formats.py:93
+#: MAGSBS/quality_assurance/all_formats.py:98
 #, python-brace-format
 msgid ""
 "The naming of the file or directory \"{}\" is incorrect and does not follow "
@@ -533,7 +554,7 @@ msgstr ""
 "Die Datei oder das Verzeichnis \"{}\" ist falsch benannt und folgt nicht den "
 "Namenskonventionen. Dies führt zu einer falschen Verwendung der Datei."
 
-#: MAGSBS/quality_assurance/latex.py:25
+#: MAGSBS/quality_assurance/latex.py:28
 msgid ""
 "The LaTeX environment \"cases\" should contain line breaks at suitable "
 "places to increase readibility."
@@ -541,17 +562,17 @@ msgstr ""
 "Die LaTeX-Umgebung zur Fallunterscheidung (cases) sollte Zeilenumbrüche an "
 "den passenden Stellen enthalten, um die Lesbarkeit zu gewährleisten."
 
-#: MAGSBS/quality_assurance/latex.py:49
+#: MAGSBS/quality_assurance/latex.py:53
 #, python-brace-format
 msgid ""
 "To increase readibility, matrices should not be constructed using manual "
 "formatting commands, but using \"\\begin{pmatrix}...\". This is also shorter."
 msgstr ""
 "Um die Lesbarkeit zu erhöhen, sollten Matrizen nicht mit manuellen "
-"Formatierungsbefehlen, sondern mit \"\\begin{pmatrix}...\" gesetzt "
-"werden. Dies ist außerdem kürzer."
+"Formatierungsbefehlen, sondern mit \"\\begin{pmatrix}...\" gesetzt werden. "
+"Dies ist außerdem kürzer."
 
-#: MAGSBS/quality_assurance/latex.py:69
+#: MAGSBS/quality_assurance/latex.py:73
 msgid ""
 "Each line of a matrix or table should be written on one line, using a hard "
 "line break."
@@ -559,7 +580,7 @@ msgstr ""
 "Jede Zeile einer Matrix oder Tabelle sollte auf eine eigene Zeile "
 "geschrieben werden, mittels eines echten Zeilenumbruchs."
 
-#: MAGSBS/quality_assurance/latex.py:102
+#: MAGSBS/quality_assurance/latex.py:108
 msgid ""
 "Instead of using an actual umlaut, a LaTeX control sequence was used. This "
 "is hard to read and not required with this program."
@@ -568,7 +589,7 @@ msgstr ""
 "verwendet. Das ist schwer leserlich und ist außerdem nicht nötig mit diesem "
 "Programm."
 
-#: MAGSBS/quality_assurance/latex.py:124
+#: MAGSBS/quality_assurance/latex.py:131
 msgid ""
 "Formulas within a paragraph surrounded by text have to be set with single "
 "dollars, because the formulas don't integrate into the line otherwise. $$ "
@@ -580,7 +601,7 @@ msgstr ""
 "integrieren. $$ (display math) sollte für einzeln stehende Formeln verwendet "
 "werden."
 
-#: MAGSBS/quality_assurance/latex.py:144
+#: MAGSBS/quality_assurance/latex.py:152
 msgid ""
 "Empty space in formulas should be set with \\quad or \\qquad, because they "
 "are otherwise hard to read with speech synthesis."
@@ -588,7 +609,7 @@ msgstr ""
 "Leerräume in Formeln sollten mit \\quad oder \\qquad gekennzeichnet werden, "
 "da sie sonst mit Sprachausgabe schwer lesbar sind."
 
-#: MAGSBS/quality_assurance/latex.py:173
+#: MAGSBS/quality_assurance/latex.py:182
 #, python-brace-format
 msgid ""
 "'{0}' should be generally set using the appropriate LaTeX command, namely "
@@ -599,7 +620,7 @@ msgstr ""
 "mittels \\{0}. Auf diese Weise wird es korrekt formatiert und ist für "
 "Bildschirmleser leichter lesbar."
 
-#: MAGSBS/quality_assurance/latex.py:199
+#: MAGSBS/quality_assurance/latex.py:209
 msgid ""
 "A formula, occurring on a paragraph on its own, has been set as an embedded "
 "formula using single dollars. Instead double dollar signs around the formula "
@@ -610,16 +631,16 @@ msgstr ""
 "Dollarzeichen um die Formel gesetzt werden, damit die Formel nicht auf "
 "Zeilenhöhe gestaucht wird."
 
-#: MAGSBS/quality_assurance/linkchecker.py:44
+#: MAGSBS/quality_assurance/linkchecker.py:43
 msgid "Expected a file extension, got nothing"
 msgstr "Dateiendung erwartet, keine gefunden"
 
-#: MAGSBS/quality_assurance/linkchecker.py:47
+#: MAGSBS/quality_assurance/linkchecker.py:46
 #, python-brace-format
 msgid ".{} or .{}"
 msgstr ".{} oder .{}"
 
-#: MAGSBS/quality_assurance/linkchecker.py:126
+#: MAGSBS/quality_assurance/linkchecker.py:129
 #, python-brace-format
 msgid ""
 "An explicit reference with identifier \"{0}\" does not exist. Please write "
@@ -628,12 +649,13 @@ msgstr ""
 "Eine explizite Referenz mit Marker \"{0}\" existiert nicht. Bitte fügen Sie "
 "eine explizite Referenz der Form \"[{0}]: link\" zur Datei hinzu."
 
-#: MAGSBS/quality_assurance/linkchecker.py:160
+#: MAGSBS/quality_assurance/linkchecker.py:164
 #, python-brace-format
 msgid "Identifier \"{}\" for reference is duplicated on lines {} and {}."
-msgstr "Marker \"{}\" für eine Referenz wiederholt sich in den Zeilen {} und {}."
+msgstr ""
+"Marker \"{}\" für eine Referenz wiederholt sich in den Zeilen {} und {}."
 
-#: MAGSBS/quality_assurance/linkchecker.py:184
+#: MAGSBS/quality_assurance/linkchecker.py:189
 #, python-brace-format
 msgid ""
 "Implicit reference with the identifier \"{0}\" does not exist. Please write "
@@ -644,32 +666,32 @@ msgstr ""
 "Sie eine Referenz der Form [{0}] in die Markdown-Datei oder entfernen Sie "
 "den Anker [{0}]: {1}."
 
-#: MAGSBS/quality_assurance/linkchecker.py:255
+#: MAGSBS/quality_assurance/linkchecker.py:262
 #, python-brace-format
 msgid "Link path \"{}\" has no extension, but it should be {}."
 msgstr "Linkpfad \"{}\" hat keine Endung, sie sollte \"{}\" lauten."
 
-#: MAGSBS/quality_assurance/linkchecker.py:267
+#: MAGSBS/quality_assurance/linkchecker.py:274
 #, python-brace-format
 msgid "Link path \"{}\" has extension .{}, but it should be {}."
 msgstr "Linkpfad \"{}\" hat die Endung .{}, sie sollte {} lauten."
 
-#: MAGSBS/quality_assurance/linkchecker.py:285
+#: MAGSBS/quality_assurance/linkchecker.py:291
 #, python-brace-format
 msgid "The file \"{}\" given by the reference \"{}\" does not exist."
 msgstr "Die Datei \"{}\" aus der Referenz \"{}\" existiert nicht."
 
-#: MAGSBS/quality_assurance/linkchecker.py:299
+#: MAGSBS/quality_assurance/linkchecker.py:307
 #, python-brace-format
 msgid "The source .md file for hypertext file \"{}\" does not exist."
 msgstr "Die .md-Quelldatei für Link \"{}\" existiert nicht."
 
-#: MAGSBS/quality_assurance/linkchecker.py:325
+#: MAGSBS/quality_assurance/linkchecker.py:333
 #, python-brace-format
 msgid "A link is referencing the anchor \"#{}\" which does not exist."
 msgstr "Ein Link referenziert den Bezeichner \"#{}\", welcher nicht existiert."
 
-#: MAGSBS/quality_assurance/linkchecker.py:336
+#: MAGSBS/quality_assurance/linkchecker.py:344
 #, python-brace-format
 msgid ""
 "A link references the anchor \"#{}\" which does not exist in the file {}."
@@ -677,7 +699,7 @@ msgstr ""
 "Ein Link referenziert den Bezeichner \"#{}\", welcher in der Datei \"{}\" "
 "nicht existiert."
 
-#: MAGSBS/quality_assurance/markdown.py:22
+#: MAGSBS/quality_assurance/markdown.py:23
 msgid ""
 "Each line number has to have an empty line before and after it, that is, on "
 "a paragraph of its own."
@@ -685,7 +707,7 @@ msgstr ""
 "Jede Seitenzahl muss davor und danach eine Leerzeile haben, das heißt, sie "
 "muss in einem eigenen Absatz stehen."
 
-#: MAGSBS/quality_assurance/markdown.py:59
+#: MAGSBS/quality_assurance/markdown.py:60
 msgid ""
 "There is more than one heading of level one, which is not allowed. For "
 "instance, a slide set or a chapter has only one heading of level 1."
@@ -694,7 +716,7 @@ msgstr ""
 "ist. Beispielsweise hat ein Foliensatz oder Kapitel auch nur eine "
 "Überschrift der Ebene 1."
 
-#: MAGSBS/quality_assurance/markdown.py:107
+#: MAGSBS/quality_assurance/markdown.py:110
 msgid ""
 "A list or enumeration needs to be on a paragraph of its own and needs to "
 "have at least an empty line before."
@@ -702,7 +724,7 @@ msgstr ""
 "Eine Auflistung oder Aufzählung muss in einem eigenen Absatz stehen und muss "
 "zumindest davor eine Leerzeile haben."
 
-#: MAGSBS/quality_assurance/markdown.py:132
+#: MAGSBS/quality_assurance/markdown.py:136
 #, python-brace-format
 msgid ""
 "The page number \"{}\" can't be recognised, possibly due to a typo, hence it "
@@ -711,22 +733,22 @@ msgstr ""
 "Die Seitenzahl \"{}\" wird nicht erkannt, wahrscheinlich handelt es sich um "
 "einen Tippfehler, wodurch sie momentan ignoriert wird."
 
-#: MAGSBS/quality_assurance/markdown.py:149
+#: MAGSBS/quality_assurance/markdown.py:153
 msgid "Two differing page number identifiers were found."
 msgstr ""
 "Es wurden zwei sich unterscheidende Seitenzahlenkennzeichnungen gefunden."
 
-#: MAGSBS/quality_assurance/markdown.py:152
+#: MAGSBS/quality_assurance/markdown.py:156
 #, python-brace-format
 msgid "First \"{pagenum}\", later \"{another}\"."
 msgstr "Zuerst \"{pagenum}\", dann \"{another}\"."
 
-#: MAGSBS/quality_assurance/markdown.py:157
+#: MAGSBS/quality_assurance/markdown.py:160
 #, python-brace-format
 msgid "First \"{pagenum}\", but then \"{another}\" in \"{file}\"."
 msgstr "Zuerst \"{pagenum}\", dann allerdings \"{another}\" in \"{file}\"."
 
-#: MAGSBS/quality_assurance/markdown.py:212
+#: MAGSBS/quality_assurance/markdown.py:215
 #, python-brace-format
 msgid ""
 "There are more than {count} headings of level {depth}. This can be "
@@ -737,16 +759,16 @@ msgstr ""
 "durch verringern der Überschriftentiefe für das Inhaltsverzeichnis, durch "
 "verringern des Wertes tocDepth umgangen werden."
 
-#: MAGSBS/quality_assurance/markdown.py:248
+#: MAGSBS/quality_assurance/markdown.py:252
 msgid ""
 "A page number was marked up, but the actual number has not been inserted."
 msgstr "Eine Seitenzahl wurde angegeben, doch die Zahl wurde vergessen."
 
-#: MAGSBS/quality_assurance/markdown.py:277
+#: MAGSBS/quality_assurance/markdown.py:282
 msgid "A \"-\" in the page number is missing, required: \"|| - Page xyz -\""
 msgstr "Es fehlt ein \"-\" in der Seitenzahl, Vorgabe: \"|| - Seite xyz -\""
 
-#: MAGSBS/quality_assurance/markdown.py:299
+#: MAGSBS/quality_assurance/markdown.py:304
 #, python-brace-format
 msgid ""
 "\"{tag}\" is not allowed, use a new paragraph or a \"\\\" at the end of a "
@@ -755,23 +777,23 @@ msgstr ""
 "Unerlaubte Nutzung von \"{tag}\"; verwenden Sie einen neuen Absatz oder \"\\"
 "\" am Ende einer Zeile."
 
-#: MAGSBS/quality_assurance/markdown.py:308
+#: MAGSBS/quality_assurance/markdown.py:312
 msgid "It is not allowed to use HTML tags, except for div and span."
 msgstr "Es ist nicht erlaubt, HTML-Tags außer div und span zu verwenden."
 
-#: MAGSBS/quality_assurance/markdown.py:328
+#: MAGSBS/quality_assurance/markdown.py:330
 msgid ""
 "Comparison operators shouldn't be marked up in HTML, but with \\< and \\>."
 msgstr ""
 "Vergleichsoperatoren sollten möglichst nicht mittels HTML, sondern besser "
 "mittels \\< und \\> erzeugt werden."
 
-#: MAGSBS/quality_assurance/markdown.py:343
+#: MAGSBS/quality_assurance/markdown.py:345
 msgid "The heading was underlined and also marked with #'s."
 msgstr ""
 "Die Überschrift wurde unterstrichen und gleichzeitig mit # gekennzeichnet."
 
-#: MAGSBS/quality_assurance/markdown.py:366
+#: MAGSBS/quality_assurance/markdown.py:370
 msgid ""
 "If a paragraph ends on a \\, the next empty line will become part of the "
 "paragraph and hence the next paragraph is formatted incorrectly."
@@ -779,7 +801,7 @@ msgstr ""
 "Wenn ein Absatz auf \\ endet, wird die folgende leere Zeile Teil des "
 "Absatzes und der darauf folgende Absatz falsch formatiert."
 
-#: MAGSBS/quality_assurance/markdown.py:392
+#: MAGSBS/quality_assurance/markdown.py:396
 msgid ""
 "Line contains uneven number of dollar signs. Either a formula wasn't closed "
 "or an embedded formula was stretched across multiple lines (try double "
@@ -790,7 +812,7 @@ msgstr ""
 "Zeilen gedehnt (versuchen Sie doppelte Dollars). Falls Sie tatsächlich ein "
 "Dollarzeichen schreiben wollten, fügen Sie einen \\ davor ein."
 
-#: MAGSBS/quality_assurance/markdown.py:446
+#: MAGSBS/quality_assurance/markdown.py:450
 msgid ""
 "In enumerations and lists, the enumeration character may not immediately be "
 "followed by another such character, because it will be recognised as a "
@@ -802,7 +824,7 @@ msgstr ""
 "wird. Ein \\ vor dem Zeichen bzw. bei Nummerierungen ein \\ vor dem Punkt "
 "verhindert dies."
 
-#: MAGSBS/quality_assurance/markdown.py:475
+#: MAGSBS/quality_assurance/markdown.py:479
 #, python-brace-format
 msgid ""
 "The image description is probably incomplete, since \"{marker}\" has been "
@@ -811,13 +833,13 @@ msgstr ""
 "Die Bildbeschreibung ist wahrscheinlich unvollständig, da eine Markierung "
 "\"{marker}\" gefunden wurde."
 
-#: MAGSBS/quality_assurance/markdown.py:504
+#: MAGSBS/quality_assurance/markdown.py:508
 msgid "The included image is using wrong syntax, the converter will ignore it."
 msgstr ""
 "Das eingebundene Bild nutzt eine falsche Syntax, der Konverter wird das Bild "
 "ignorieren."
 
-#: MAGSBS/quality_assurance/markdown.py:547
+#: MAGSBS/quality_assurance/markdown.py:552
 msgid ""
 "A hyphen was found which possibly originates from copied justified text. "
 "This will be incorrectly formatted in the output."
@@ -825,7 +847,7 @@ msgstr ""
 "Es wurde ein Trennstrich gefunden, der wahrscheinlich aus einem Text mit "
 "Blocksatz kopiert wurde. Dies wird in der Ausgabe falsch formatiert werden."
 
-#: MAGSBS/quality_assurance/markdown.py:599
+#: MAGSBS/quality_assurance/markdown.py:604
 msgid "No image description provided."
 msgstr "Keine Bildbeschreibung vorhanden."
 
@@ -836,12 +858,12 @@ msgstr ""
 "Datei nicht in UTF-8 gespeichert. Bitte wählen Sie diesen Zeichensatz in "
 "Ihrem Editor."
 
-#: MAGSBS/quality_assurance/mistkerl.py:245
+#: MAGSBS/quality_assurance/mistkerl.py:247
 #, python-brace-format
 msgid "The configuration could not be read: {reason}"
 msgstr "Die Konfiguration konnte nicht gelesen werden: {reason}"
 
-#: MAGSBS/quality_assurance/mistkerl.py:262
+#: MAGSBS/quality_assurance/mistkerl.py:264
 #, python-brace-format
 msgid ""
 "The file is too long. To ease navigation and maintain readability, the file "
@@ -852,38 +874,34 @@ msgstr ""
 "zu gewährleisten, sollten lange Kapitel mit mehr als {count} Zeilen in "
 "mehrere Dateien mit einer Benennung wie kXXYY.md aufgeteilt werden."
 
-#: MAGSBS/toc.py:241
+#: MAGSBS/toc.py:315
 msgid "table of contents"
 msgstr "Inhaltsverzeichnis"
 
-#: MAGSBS/toc.py:252
+#: MAGSBS/toc.py:326
 msgid "title page"
 msgstr "Titelseite"
 
-#: MAGSBS/toc.py:257
+#: MAGSBS/toc.py:331
 msgid "preface"
 msgstr "Vorwort"
 
-#: MAGSBS/toc.py:262
+#: MAGSBS/toc.py:336
 msgid "chapters"
 msgstr "Kapitel"
 
-#: MAGSBS/toc.py:266
+#: MAGSBS/toc.py:340
 msgid "appendix"
 msgstr "Anhang"
 
-#: MAGSBS/toc.py:273
+#: MAGSBS/toc.py:347
 msgid "list of tactile graphics"
 msgstr "Liste taktiler Grafiken"
 
-#: MAGSBS/toc.py:279
+#: MAGSBS/toc.py:354
 msgid "copyright notice"
 msgstr "Urheberrechtshinweis"
 
-#: MAGSBS/toc.py:290
+#: MAGSBS/toc.py:365
 msgid "remarks about the accessible version"
 msgstr "Hinweise zur barrierefreien Version"
-
-#, python-format
-#~ msgid "unsupported language %s; known languages: %s"
-#~ msgstr "unbekannte Sprache %s; bekannte Sprachen: %s"

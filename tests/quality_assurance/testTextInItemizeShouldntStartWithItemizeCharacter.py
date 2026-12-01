@@ -1,6 +1,6 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
 import unittest
-import MAGSBS.errors as errors
+
 import MAGSBS.quality_assurance
 import MAGSBS.quality_assurance.markdown as ma
 
@@ -46,7 +46,8 @@ class TestTextInItemizeShouldntStartWithItemizeCharacter(unittest.TestCase):
         file = {1: ["- item", "- item", "- 15% another"]}
         self.assertEqual(self.run_checker(file), None)
 
-    def test_that_(self):
+    def test_that_horizontal_rules_are_not_treated_as_sublists(self):
+        """Accept rules made of list markers."""
         data = {1: ["- - - -"]}
         self.assertEqual(self.run_checker(data), None)
         data = {3: ["* * * * *"]}
@@ -56,7 +57,8 @@ class TestTextInItemizeShouldntStartWithItemizeCharacter(unittest.TestCase):
         data = {1: ["muh"], 3: ["- **foo**", "- bar", "- baz"]}
         self.assertEqual(self.run_checker(data), None)
 
-    def test_that_(self):
+    def test_that_dates_are_not_treated_as_sublists(self):
+        """Accept dates as list item text."""
         data = {1: ["muh"], 3: ["- 14.08.2019", "- bar", "- baz"]}
         self.assertEqual(self.run_checker(data), None)
 
@@ -64,7 +66,7 @@ class TestTextInItemizeShouldntStartWithItemizeCharacter(unittest.TestCase):
         text = {
             1: [
                 "- fooobar",
-                "- *Cost = max \# of simultaneous accesses to a single bank*",
+                r"- *Cost = max \# of simultaneous accesses to a single bank*",
             ]
         }
         self.assertEqual(self.run_checker(text), None)

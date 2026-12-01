@@ -9,8 +9,8 @@ MAGSBS-specific extensions.
 # (c) 2014-2026 Sebastian Humenda <shumenda |at| gmx |dot| de>
 # pylint: disable=line-too-long,too-few-public-methods
 
-import enum
 import datetime
+import enum
 import os
 import re
 import sys
@@ -19,9 +19,8 @@ from xml.dom import minidom
 
 import packaging.version
 
-from . import common
+from . import common, roman
 from .errors import ConfigurationError
-from . import roman
 
 VERSION = packaging.version.Version("0.9")
 
@@ -50,7 +49,11 @@ PAGENUMBERING_PATTERN = re.compile(
         # it less confusing.
         (\d+|(?i:%s))(?:-(\d+|(?i:%s))\s*-|\s+-|-(?:\W+|$))
         """
-    % ("|".join(PAGENUMBERINGTOKENS), ROMAN_NUMBER.pattern, ROMAN_NUMBER.pattern,),
+    % (
+        "|".join(PAGENUMBERINGTOKENS),
+        ROMAN_NUMBER.pattern,
+        ROMAN_NUMBER.pattern,
+    ),
     re.VERBOSE,
 )
 
@@ -58,30 +61,32 @@ PAGENUMBERING_PATTERN = re.compile(
 # pylint: disable=inconsistent-return-statements,protected-access
 def get_semester():
     """Guess the current semester from the current time. Semesters are based on
-    the German university system."""
+    the German university system.
+    """
     month = datetime.datetime.now().month
     year = datetime.datetime.now().year
     if month < 3 or month >= 9:
         year = year - 1 if month < 3 else year  # WS starts at end of last year
         return f"WS {year}/{year + 1}"
-    return "SS {}".format(year)
+    return f"SS {year}"
 
 
 def get_lnum_of_tag(path, tag):
     """Find (xml) `tag` in `path` and return its line number. This function
     assumes one tag per line, as it is written by the LectureMetaData.write()
-    method."""
+    method.
+    """
     tag = tag.replace("{http://purl.org/dc/elements/1.1}", "").replace(
         "{http://elvis.inf.tu-dresden.de}", "MAGSBS:"
     )
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         for lnum, line in enumerate(f.readlines()):
             if tag in line:
                 return lnum + 1
 
 
 class MetaInfo(enum.Enum):
-    #pylint: disable=invalid-name
+    # pylint: disable=invalid-name
     AppendixPrefix = "MAGSBS:appendixPrefix"
     AutoNumberingOfChapter = "MAGSBS:autoNumberingOfChapter"
     Editor = "dc:creator"
@@ -100,26 +105,26 @@ class MetaInfo(enum.Enum):
 
 class LectureMetaData(dict):
     """The lecture conversion needs meta data which is then embedded into the HTML
-document. Those fields are e.g. source, editor, etc.
+    document. Those fields are e.g. source, editor, etc.
 
-This class provides a writer and also a reader for those files. A usage scenario
-could look like this:
+    This class provides a writer and also a reader for those files. A usage scenario
+    could look like this:
 
-l = LectureMetaData("directory")
-l.read()
-l[MetaInfo.Editor] = 'Max Mustermann'
-l.write()
+    l = LectureMetaData("directory")
+    l.read()
+    l[MetaInfo.Editor] = 'Max Mustermann'
+    l.write()
 
-In the directory "directory", this class looks for a configuration file with
-meta data. It is read. If none is present, this class will silently assume the
-default values.
+    In the directory "directory", this class looks for a configuration file with
+    meta data. It is read. If none is present, this class will silently assume the
+    default values.
 
-The class behaves like a dictionary, but only accepts keys of type MetaInfo.
+    The class behaves like a dictionary, but only accepts keys of type MetaInfo.
 
-Please note: you should not use this class, except if you can make sure that
-exactly one instance at a time exists for a given path. Use the ConfFactory
-instead.
-"""
+    Please note: you should not use this class, except if you can make sure that
+    exactly one instance at a time exists for a given path. Use the ConfFactory
+    instead.
+    """
 
     DEFAULTS = {
         MetaInfo.WorkingGroup: "AG SBS",
@@ -153,7 +158,7 @@ instead.
             self[key] = value
         if self[MetaInfo.Editor] == "Unknown":
             # guess editor
-            #pylint: disable=import-outside-toplevel
+            # pylint: disable=import-outside-toplevel
             if "win32" in sys.platform or "wind" in sys.platform:
                 import getpass
 
@@ -204,16 +209,16 @@ instead.
         normalize_keys = lambda k: k.split(":")[-1]  # strip namespace
         xmlkey2dict = {normalize_keys(key.value): key for key in MetaInfo}
 
-        with open(self.__path, "r", encoding="utf-8") as data_source:
+        with open(self.__path, encoding="utf-8") as data_source:
             root = ET.fromstring(data_source.read())
-            normalize_tag = lambda x: (x[x.find("}") + 1 :] if "}" in x else x)
+            normalize_tag = lambda x: x[x.find("}") + 1 :] if "}" in x else x
             version_read = False
             for child in root:
                 tag = normalize_tag(child.tag)
                 if tag == "version":
                     version_read = True
                     self.__check_for_version(self.__path, child.text)
-                elif not tag in xmlkey2dict:
+                elif tag not in xmlkey2dict:
                     raise ConfigurationError(
                         _(
                             "Unknown key %s, skipping. Please"
@@ -223,7 +228,6 @@ instead.
                         path=self.__path,
                     )
                 else:
-
                     key = xmlkey2dict[tag]  # get enum
                     value = child.text
                     if key in self.NUMERICAL:
@@ -232,11 +236,11 @@ instead.
                         except ValueError:
                             raise ConfigurationError(
                                 _(
-                                    f"Option {tag} "
-                                    "has invalid, non-numerical value of {value}"
-                                ),
+                                    "Option {tag} has invalid, non-numerical "
+                                    "value of {value}"
+                                ).format(tag=tag, value=value),
                                 self.__path,
-                            )
+                            ) from None
                     try:
                         self[key] = value
                     except IndexError:
@@ -258,8 +262,10 @@ instead.
             )
         # semantic versioning: check the first two version parts only, ignore
         # bug fix releasses
-        if self.__version.major == version.major \
-                and self.__version.minor == version.minor:
+        if (
+            self.__version.major == version.major
+            and self.__version.minor == version.minor
+        ):
             # a newer bug fix release is available
             if self.__version.minor < version.minor:
                 common.WarningRegistry().register_warning(
@@ -290,9 +296,7 @@ instead.
                 v = int(v)
             except ValueError:
                 raise ConfigurationError(
-                    _("Option {} couldn't be converted to a number: {}").format(
-                        k, v
-                    ),
+                    _("Option {} couldn't be converted to a number: {}").format(k, v),
                     self.__path,
                 ) from None
         if k not in self.keys():
@@ -312,12 +316,12 @@ instead.
 @common.Singleton
 class ConfFactory:
     """
-Factory which returns the corresponding instance of a user configuration. They
-are however not thread-safe.
-The "corresponding" configuration (object) is selected using first the root
-configuration and then, if present, the corresponding subdirectory configuration
-(if in a subdirectory).
-"""
+    Factory which returns the corresponding instance of a user configuration. They
+    are however not thread-safe.
+    The "corresponding" configuration (object) is selected using first the root
+    configuration and then, if present, the corresponding subdirectory configuration
+    (if in a subdirectory).
+    """
 
     def __init__(self):
         self._instances = {}
@@ -329,7 +333,8 @@ configuration and then, if present, the corresponding subdirectory configuration
         If no configuration is found the method searches in the directories
         above, as long as it can determine whether it's still in the lecture.
         If no configuration is found, the default configuration object is
-        returned."""
+        returned.
+        """
         if path is None:
             raise ValueError("Path expected")
         if path == "":
@@ -351,18 +356,23 @@ configuration and then, if present, the corresponding subdirectory configuration
             if os.path.exists(conf_path):
                 self._instances[conf_path].read()
         except UnicodeDecodeError:
-            raise ValueError(_(f"{conf_path}: File must be encoded in UTF-8"))
+            raise ValueError(
+                _("{path}: File must be encoded in UTF-8").format(path=conf_path)
+            ) from None
         except ET.ParseError as e:
             raise ConfigurationError(
-                _("Configuration errorneous: ") + str(e), conf_path, e.position[0],
-            )
+                _("Configuration errorneous: ") + str(e),
+                conf_path,
+                e.position[0],
+            ) from None
         return self._instances[conf_path]
 
     def get_conf_instance_safe(self, path):
         """Same as get_conf_instance, but returns a default configuration object
         if configuration could not be read due to an underlying error. This
         method should be used with care, it might swallow errors. It is intended
-        to be used with the Mistkerl checkers."""
+        to be used with the Mistkerl checkers.
+        """
         try:
             return self.get_conf_instance(path)
         except (ET.ParseError, ConfigurationError, OSError, UnicodeDecodeError):
@@ -376,7 +386,8 @@ class Translate:
     print(_("translate me"))
 
     Custom translation class which can alter the language according to the set
-    language. set_language raises ValueError if the language is unknown."""
+    language. set_language raises ValueError if the language is unknown.
+    """
 
     supported_languages = ["de", "fr", "en"]
 
@@ -419,8 +430,8 @@ class Translate:
             "yellow": ("jaune",) * 2,
         }.items():
             masc, fem = trans
-            self.en_fr["%s frame" % colour] = "Cadre {} autour du texte".format(masc)
-            self.en_fr["%s box" % colour] = "Bulle {} de texte".format(fem)
+            self.en_fr["%s frame" % colour] = f"Cadre {masc} autour du texte"
+            self.en_fr["%s box" % colour] = f"Bulle {fem} de texte"
 
         self.en_de = {
             "preface": "vorwort",
@@ -460,16 +471,19 @@ class Translate:
             "violet": "violetter",
             "yellow": "gelber",
         }.items():
-            self.en_de["%s frame" % colour] = "{} Rahmen".format(trans)
-            self.en_de["%s box" % colour] = "{} Kasten".format(trans)
+            self.en_de["%s frame" % colour] = f"{trans} Rahmen"
+            self.en_de["%s box" % colour] = f"{trans} Kasten"
 
         self.lang = "de"
 
     def set_language(self, lang):
-        if not lang in self.supported_languages:
+        """Select target language; reject unsupported ones."""
+        if lang not in self.supported_languages:
             supported_languages = ", ".join(self.supported_languages)
             raise ValueError(
-                _(f"unsupported language {lang}; known languages: {supported_languages}")
+                _("unsupported language {lang}; known languages: {languages}").format(
+                    lang=lang, languages=supported_languages
+                )
             )
         self.lang = lang
 

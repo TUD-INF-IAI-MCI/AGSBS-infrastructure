@@ -7,31 +7,31 @@
 To convert lecture material and books taillored to our requirements, content
 filters have been written, stored in this module. A content filter is a function
 (or program) working on the abstract document representation of a Pandoc
-document and extracting, removing or alterint the AST."""
+document and extracting, removing or alterint the AST.
+"""
 
 import json
 import os
-import re
 import subprocess
 import sys
 from xml.dom import minidom
 from xml.parsers.expat import ExpatError
 
-import pandocfilters
-
 import gleetex
 import gleetex.pandoc
+import pandocfilters
 
 from ..errors import MathError, SubprocessError
 from ..mparser import pnum_from_str
 
-
 html = lambda text: pandocfilters.RawBlock("html", text)
+
 
 # pylint: disable=inconsistent-return-statements
 def page_number_extractor(key, value, fmt, meta):
     """Scan all paragraphs for those starting with || to parse it for page
-    numbering information."""
+    numbering information.
+    """
     if not (fmt == "html" or fmt == "html5" or fmt == "epub"):
         return
     if key == "Para" and value:
@@ -52,18 +52,15 @@ def page_number_extractor(key, value, fmt, meta):
                 text = text[2:].lstrip().rstrip()
                 if fmt == "epub":
                     return html(
-                        '<p class="pagebreak"><span id="p{0}">{1}</span></p>'.format(
-                            pnum, text
-                        )
+                        f'<p class="pagebreak"><span id="p{pnum}">{text}</span></p>'
                     )
-                return html(
-                    '<p><span id="p{0}">{1}</span></p>'.format(pnum, text)
-                )
+                return html(f'<p><span id="p{pnum}">{text}</span></p>')
 
 
 def html_link_converter(key, value, fmt, meta, modify_ast=True):
     """Change file extension of links from .md to .html to make the linking more
-    format-independent."""
+    format-independent.
+    """
     if not (fmt == "html" or fmt == "html5"):
         return
     if key == "Link" and value:
@@ -84,7 +81,8 @@ def epub_link_converter(key, value, fmt, meta, modify_ast=True):
     meta stores all link IDs so it's possible to add the back links correctly.
     meta structure: { 'chapter': int, 'ids': dict }
     the 'ids' dict contains the ids of the links as key and
-    the chapter as key"""
+    the chapter as key
+    """
     if fmt != "epub" or not value:
         return
     if key == "Link":
@@ -107,7 +105,8 @@ def epub_convert_header_ids(key, value, fmt, url_prefix, modify_ast=True):
     """Prepends all header IDs with the chapter number and updates all links
     to images with the image_ prefix.
     Header: e.g. 'header_id' -> 'k02_header_id'
-    Image: e.g. 'image_id' -> 'image_k02_image_id'"""
+    Image: e.g. 'image_id' -> 'image_k02_image_id'
+    """
     if fmt != "epub" or not value:
         return
     # prepend all header IDs with the chapter
@@ -129,19 +128,20 @@ def epub_convert_header_ids(key, value, fmt, url_prefix, modify_ast=True):
                 and value[1][0]["t"]
                 and value[1][0]["t"] == "Image"
             ):
-                link_parts[1] = "image_{}".format(link_parts[1])
+                link_parts[1] = f"image_{link_parts[1]}"
             value[-1][0] = "#".join(link_parts)
 
 
 def epub_convert_image_header_ids(key, value, fmt, meta, modify_ast=True):
     """prepends all image header IDs with 'image_'"""
     if key == "Header" and value:
-        value[1][0] = "image_{}".format(value[1][0])
+        value[1][0] = f"image_{value[1][0]}"
 
 
 def epub_remove_images_from_toc(key, value, fmt, meta):
     """Converts all headers to be just paragraphs so that images are not
-    added to toc."""
+    added to toc.
+    """
     if fmt != "epub":
         return
     # convert all headres to raw blocks
@@ -187,7 +187,8 @@ def epub_update_image_location(key, value, fmt, url_prefix, modify_ast=True):
     that pandoc can find and add them correctly for epub.
     E.g:
     before: bilder/image.png
-    after: k02/bilder/image.png"""
+    after: k02/bilder/image.png
+    """
     if fmt != "epub":
         return
     if key == "Image" and value:
@@ -199,7 +200,8 @@ def epub_update_image_location(key, value, fmt, url_prefix, modify_ast=True):
 
 def epub_create_back_link_ids(key, value, fmt, meta, modify_ast=True):
     """Adds an id with the suffix _back to each link to be used as anchor for
-    possible back links."""
+    possible back links.
+    """
     if fmt != "epub" or not value:
         return
     # add an id to all relative links to jump back to
@@ -216,7 +218,7 @@ def epub_create_back_link_ids(key, value, fmt, meta, modify_ast=True):
             link_parts = link.split("#", 1)  # split in # once
             if len(link_parts) < 2 or not link_parts[1]:
                 return
-            value[0][0] = "{}_back".format(link_parts[1])
+            value[0][0] = f"{link_parts[1]}_back"
 
 
 def epub_create_back_links(key, value, fmt, meta):
@@ -224,7 +226,8 @@ def epub_create_back_links(key, value, fmt, meta):
     meta stores all link IDs so it's possible to add the back links correctly.
     meta structure: { 'chapter': int, 'ids': dict }
     the 'ids' dict contains the ids of the links as key and
-    the chapter as key"""
+    the chapter as key
+    """
     if fmt != "epub":
         return
     # header from image descriptions are within a RawBlock
@@ -249,14 +252,15 @@ def epub_create_back_links(key, value, fmt, meta):
         if not all(x in content.attributes for x in ["id", "class"]):
             return
         anchor_id = content.attributes["id"].value + "_back"
-        if not anchor_id in meta["ids"]:
+        if anchor_id not in meta["ids"]:
             return
         # get the id to put it later in the link to go back
         # the original link will have a matching id
         # id: 'image_id' -> back link: '#image_id_back'
         link = xml.createElement("a")
         link.setAttribute(
-            "href", "ch{:03d}.xhtml#{}".format(meta["ids"][anchor_id], anchor_id),
+            "href",
+            "ch{:03d}.xhtml#{}".format(meta["ids"][anchor_id], anchor_id),
         )
         text = xml.createTextNode(content.firstChild.toxml())
         link.appendChild(text)
@@ -268,7 +272,8 @@ def epub_collect_ids(key, value, fmt, meta):
     """Collects IDs of all headers and links and stores them into meta['ids']
     meta structure: { 'chapter': int, 'ids': dict }
     the 'ids' dict contains the ids of the links as key and
-    the chapter as key"""
+    the chapter as key
+    """
     if fmt != "epub" or not value:
         return
     # if header level is 1 a new chapter is created for epub. It is needed
@@ -293,7 +298,7 @@ def epub_collect_ids(key, value, fmt, meta):
             return
         content = content[0]
         # check if there is an id
-        if not "id" in content.attributes:
+        if "id" not in content.attributes:
             return
         meta["ids"][content.attributes["id"].value] = meta["chapter"]
 
@@ -308,7 +313,7 @@ def epub_unnumbered_toc(key, value, fmt, meta, modify_ast=True):
 
 def suppress_captions(key, value, fmt, meta, modify_ast=True):
     """Images on a paragraph of its own get a caption, suppress that."""
-    if modify_ast and not fmt in ["html", "html5"]:
+    if modify_ast and fmt not in ["html", "html5"]:
         return
     if key == "Image":
         # value consists of a list with the last item being a list again; this
@@ -327,14 +332,24 @@ def heading_extractor(key, value, fmt, meta, modify_ast=False):
 def file2json_ast(file_name):
     """Read in specified file and return a JSON AST."""
     with open(file_name, encoding="utf-8") as file:
-        return load_pandoc_ast(file.read())
+        text = file.read()
+    try:
+        return load_pandoc_ast(text)
+    except SubprocessError as e:
+        # Pandoc sees text only; name file
+        if not e.path:
+            e.path = os.path.abspath(file_name)
+        raise
 
 
 def load_pandoc_ast(text):
     """Run pandoc on given document and return parsed JSON AST."""
     command = ["pandoc", "-f", "markdown", "-t", "json"]
     proc = subprocess.Popen(
-        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
     )
     data = proc.communicate(text.encode(sys.getdefaultencoding()))
     ret = proc.wait()
@@ -396,7 +411,8 @@ def convert_formulas(conversion_file, img_dir, ast):
     path to the image directory name and will be in the same directory as the
     file under conversion.
     Example, cwd="some project root":
-    >>> convert_formulas('k01/k01.md', 'bilder', my_ast)"""
+    >>> convert_formulas('k01/k01.md', 'bilder', my_ast)
+    """
     formulas = gleetex.pandoc.extract_formulas(ast)
     base_path = os.path.dirname(conversion_file)
     conv = gleetex.cachedconverter.CachedConverter(

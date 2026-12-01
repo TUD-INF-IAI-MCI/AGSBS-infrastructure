@@ -12,15 +12,17 @@ It provides:
 
 The actual output is formatted and printed using scripts called matuc and
 matuc_js. They share *all* of the functionality of this module and just define a
-text and a JSON interface."""
+text and a JSON interface.
+"""
+
 # pylint: disable=invalid-name
-from abc import ABCMeta, abstractmethod
 import argparse
 import collections
 import io
 import os
 import sys
 import textwrap
+from abc import ABCMeta, abstractmethod
 
 import MAGSBS.common
 import MAGSBS.config
@@ -30,20 +32,26 @@ import MAGSBS.factories
 import MAGSBS.filesystem
 import MAGSBS.master
 import MAGSBS.mparser
-from MAGSBS import pagenumbering
 import MAGSBS.pandoc
 import MAGSBS.quality_assurance
 import MAGSBS.toc
+from MAGSBS import pagenumbering
 
 PROCNAME = os.path.basename(sys.argv[0])
 
 # necessary for function '_'
 MAGSBS.common.setup_i18n()
 
-MAIN_USAGE = _(f"{PROCNAME} <command> <options>") + "\n\n" + \
-    _("<command> determines which action to take.") + "\n" + \
-    _("Use {PROCNAME} <command> -h for help on each command.") + "\n\n" + \
-_("""Available commands are:
+MAIN_USAGE = (
+    _("{PROCNAME} <command> <options>").format(PROCNAME=PROCNAME)
+    + "\n\n"
+    + _("<command> determines which action to take.")
+    + "\n"
+    + _("Use {PROCNAME} <command> -h for help on each command.").format(
+        PROCNAME=PROCNAME
+    )
+    + "\n\n"
+    + _("""Available commands are:
 
 addpnum         - generate new page number, relative to its predecessors
 conf            - set, init or update a configuration
@@ -55,7 +63,7 @@ new             - create new project structure
 mk              - invoke "mistkerl", a quality assurance helper
 toc             - generate table of contents
 version         - output program version
-"""
+""")
 )
 
 
@@ -70,7 +78,8 @@ class OutputFormatter:
     value of that field will be printed without modification. The rest of this
     dictionary is ignored. Note: anything exporting to a JSON API must convert
     this special case of {'verbatim': 'something'} into 'something'. to be
-    compliant with the JSON API specification."""
+    compliant with the JSON API specification.
+    """
 
     __metaclass__ = ABCMeta
 
@@ -79,20 +88,22 @@ class OutputFormatter:
         """A simple wrapper to pass the warning to the warning registry."""
         if not hasattr("__getitem__"):
             raise TypeError("Dictionary-alike object required")
-        if not "message" in warn:
+        if "message" not in warn:
             raise ValueError("A warning must have a message.")
         MAGSBS.common.WarningRegistry().register_warning(warn)
 
     def get_warnings(self):
         """Simple wrapper to retrieve all warnings registered. Flushes the list
-        afterwards."""
+        afterwards.
+        """
         return MAGSBS.common.WarningRegistry().get_warnings()
 
     @abstractmethod
     def emit_error(self, error):
         """Emit an error. All child classes must write the warnings present as
         well. Error can either be a string or a proper error object as specified
-        in the JSON API."""
+        in the JSON API.
+        """
         pass
 
     @abstractmethod
@@ -102,19 +113,22 @@ class OutputFormatter:
     @abstractmethod
     def clear(self):
         """Depending on the output formatter, this method will clear the
-        underlying stream or a tty or simply do nothing."""
+        underlying stream or a tty or simply do nothing.
+        """
 
     @abstractmethod
     def emit_usage(self, usage, error=None):
         """Emit program usage and an optional error (in case i.e. an argument
-        was supplied incorrectly. Both have to be of type string."""
+        was supplied incorrectly. Both have to be of type string.
+        """
         pass
 
 
 class HelpfulParser(argparse.ArgumentParser):
     """Unlike the super class, this arg parse instance will print the error it
     encountered as well as the complete usage of the program. It will also
-    redirect the usage to a output formatter."""
+    redirect the usage to a output formatter.
+    """
 
     def __init__(self, name, output_formatter, description=None):
         self.formatter = output_formatter
@@ -195,9 +209,11 @@ class main:
             sys.exit(ret)
 
     def handle_toc(self, cmd, args):
-        "Table Of Contents"
+        """Table Of Contents"""
         parser = HelpfulParser(
-            cmd, self.output_formatter, description=_("Generate table of contents."),
+            cmd,
+            self.output_formatter,
+            description=_("Generate table of contents."),
         )
         parser.add_argument(
             "-o",
@@ -281,7 +297,7 @@ sub-directory configurations or initialization of a new project."""
         parser.add_argument(
             "-l",
             dest="LectureTitle",
-            help=_("set title of project (first heading level 1 by " "default)"),
+            help=_("set title of project (first heading level 1 by default)"),
             metavar="TITLE",
             default=None,
         )
@@ -378,7 +394,7 @@ sub-directory configurations or initialization of a new project."""
         parser.add_argument(
             "-f",
             dest="format",
-            help=_("select output format (html or epub, " "default html)"),
+            help=_("select output format (html or epub, default html)"),
             metavar="FMT",
             default=None,
         )
@@ -433,14 +449,14 @@ sub-directory configurations or initialization of a new project."""
             dest="outsource",
             action="store_true",
             default=False,
-            help=_("outsource image descriptions regardless of their " "length"),
+            help=_("outsource image descriptions regardless of their length"),
         )
         parser.add_argument(
             "-t",
             "--title",
             dest="title",
             default=None,
-            help=_("set title for outsourced images (mandatory if " "outsourced)"),
+            help=_("set title for outsourced images (mandatory if outsourced)"),
         )
         parser.add_argument("path", nargs="?", help="path to image file")
         options = parser.parse_args(args)
@@ -534,7 +550,7 @@ sub-directory configurations or initialization of a new project."""
             c = int(options.chapter_count)
         except ValueError:
             self.output_formatter.emit_error(
-                _("The number of chapters and " "appendix chapters must be integers.")
+                _("The number of chapters and appendix chapters must be integers.")
             )
             sys.exit(125)
         builder = MAGSBS.filesystem.InitLecture(options.directory, c, options.lang)
@@ -577,7 +593,9 @@ sub-directory configurations or initialization of a new project."""
             ),
         )
         parser.add_argument(
-            "input", nargs="?", help=_("specify file or directory to be checked"),
+            "input",
+            nargs="?",
+            help=_("specify file or directory to be checked"),
         )
         options = parser.parse_args(args)
 
@@ -602,7 +620,7 @@ sub-directory configurations or initialization of a new project."""
                 # second arg is optional
                 pos = tuple(filter(bool, (mt.lineno, mt.pos_on_line)))
                 new = {pos: mt.message}
-                if not mt.path in transformed:  # add sublist if not present
+                if mt.path not in transformed:  # add sublist if not present
                     transformed[mt.path] = []
                 transformed[mt.path].append(new)
             # sort errors by (lineno, pos_on_line); convert to readable
@@ -635,7 +653,8 @@ sub-directory configurations or initialization of a new project."""
         """Return a new page number (roman and arabic supported).
         The new page number is generated using it's predecessors. It both
         respects the numbering from the predecessor, as also the format (roman
-        or arabic)."""
+        or arabic).
+        """
         parser = HelpfulParser(
             cmd,
             self.output_formatter,
@@ -654,9 +673,7 @@ sub-directory configurations or initialization of a new project."""
             dest="read_from_file",
             action="store_true",
             default=False,
-            help=_(
-                "read from specified path instead of " "reading from standard input"
-            ),
+            help=_("read from specified path instead of reading from standard input"),
         )
         parser.add_argument(
             "-F",
@@ -743,24 +760,20 @@ sub-directory configurations or initialization of a new project."""
             dest="file",
             metavar="FILE",
             default=None,
-            help=_(
-                "read from specified path instead of " "reading from standard input"
-            ),
+            help=_("read from specified path instead of reading from standard input"),
         )
         parser.add_argument(
             "-i",
             dest="in_place",
             action="store_true",
-            help=_(
-                "if -f is given, replace the page numbering in the " "file in-place"
-            ),
+            help=_("if -f is given, replace the page numbering in the file in-place"),
         )
 
         options = parser.parse_args(args)
 
         if options.in_place and not options.file:
             self.output_formatter.emit_error(
-                _("In-place modifications " "requested, but no file given.")
+                _("In-place modifications requested, but no file given.")
             )
             sys.exit(73)
 
@@ -785,7 +798,7 @@ sub-directory configurations or initialization of a new project."""
             corrected.append({str(pnum.line_no): pnum.format()})
 
         if options.in_place:
-            with open(options.file, "r", encoding="utf-8") as f:
+            with open(options.file, encoding="utf-8") as f:
                 lines = f.read().split("\n")
                 # destructure list of dicts into list of tuples
                 for lnum, string in (x for d in corrected for x in d.items()):
@@ -805,7 +818,8 @@ def insert_line(lines, line_number, line):
     """This function allows the insertion of a line into a list of lines. It
     will take care that the line is inserted as a last element, if the index is
     great than the length of the list. If the line exists, it will take care of
-    inserting empty lines('') so that the line is a paragraph on its own."""
+    inserting empty lines('') so that the line is a paragraph on its own.
+    """
     # this function has been outsourced to make handle_addpnum more readable
     if line_number < 1:
         raise ValueError("line numbers count from one")

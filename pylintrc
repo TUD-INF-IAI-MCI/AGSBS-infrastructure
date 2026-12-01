@@ -8,7 +8,7 @@ good-names=file,fn,_,e
 reports=no
 
 [FORMAT]
-max-line-length=81
+max-line-length=88
 indent-string='    '
 
 [BASIC]

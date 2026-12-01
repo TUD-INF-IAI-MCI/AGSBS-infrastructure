@@ -1,11 +1,21 @@
 # This file does NOT test pandoc, but MAGSBS.pandoc ;)
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports,invalid-name
-import os, shutil, tempfile, unittest, json, pandocfilters
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+import unittest.mock
 from xml.dom import minidom
-from MAGSBS.config import MetaInfo
+
+import pandocfilters
+
 import MAGSBS.datastructures as datastructures
 import MAGSBS.errors as errors
 import MAGSBS.pandoc as pandoc
+from MAGSBS.config import MetaInfo
 
 # these are the already normalized keys of the MetaInfo enum
 META_DATA = {
@@ -81,6 +91,7 @@ class test_HTMLConverter(unittest.TestCase):
             return minidom.parse(path.replace(".md", ".html"))
 
     def test_that_translated_agsbs_styles_are_in_html_head(self):
+        """Keep AGSBS colours and translated labels in the generated head."""
         labels = (
             ("de", "Anmerkung des Bearbeiters", "Roter Rahmen", "Titel"),
             ("en", "Note of editor", "Red frame", "title"),
@@ -138,8 +149,7 @@ class test_HTMLConverter(unittest.TestCase):
         head = document.getElementsByTagName("head")[0]
         tags = head.getElementsByTagName("meta")
         metadata = {
-            node.getAttribute("name"): node.getAttribute("content")
-            for node in tags
+            node.getAttribute("name"): node.getAttribute("content") for node in tags
         }
         self.assertEqual(metadata["author"], META_DATA["SourceAuthor"])
         self.assertEqual(metadata["Einrichtung"], META_DATA["Institution"])
@@ -155,6 +165,7 @@ class test_HTMLConverter(unittest.TestCase):
         self.assertFalse(document.getElementsByTagName("header"))
 
     def test_that_updated_metadata_is_escaped_in_html_output(self):
+        """Preserve special characters when metadata changes after setup."""
         h = get_html_converter()
         value = 'Müller & O\'Neil "<AGSBS>" {value}'
         meta = {key: value for key in META_DATA}
@@ -212,7 +223,10 @@ class test_HTMLConverter(unittest.TestCase):
         """
         ast = {
             "blocks": [
-                {"t": "Link", "c": [["", [], []], [], ["target.md#target_id", ""]],}
+                {
+                    "t": "Link",
+                    "c": [["", [], []], [], ["target.md#target_id", ""]],
+                }
             ]
         }
         ast = pandocfilters.walk(
@@ -277,13 +291,57 @@ class test_EPUBConverter(unittest.TestCase):
         self.assertTrue("span.smallcaps" in css)
         self.assertTrue("font-variant: small-caps" in css)
 
+    def test_that_formula_errors_point_to_chapter_file(self):
+        """Report file and line of erroneous formula, not lecture root."""
+        chapter = os.path.join("k01", "k01.md")
+        os.mkdir("k01")
+        with open(chapter, "w", encoding="utf-8") as file:
+            file.write("# Title\n\nSome $x^2$ formula.\n")
+        h = get_epub_converter()
+        self.call_cleanup_on_me = h
+        error = errors.MathError("bad", "x^2", formula_count=1)
+        with (
+            unittest.mock.patch.object(
+                pandoc.output_formats.epub.EpubConverter,
+                "_EpubConverter__get_json_ast",
+                return_value={"blocks": []},
+            ),
+            unittest.mock.patch(
+                "MAGSBS.pandoc.contentfilter.convert_formulas", side_effect=error
+            ),
+            self.assertRaises(errors.MathError) as ctx,
+        ):
+            h.convert([chapter], path=self.tmpdir)
+        self.assertEqual(ctx.exception.path, chapter)
+        self.assertEqual(ctx.exception.line, 3)
+
+    def test_that_lecture_wide_errors_point_to_lecture_root(self):
+        """Report lecture root for errors without affected file."""
+        h = get_epub_converter()
+        self.call_cleanup_on_me = h
+        error = errors.SubprocessError(["pandoc"], "failed")
+        with (
+            unittest.mock.patch.object(
+                pandoc.output_formats.epub.EpubConverter,
+                "_EpubConverter__generate_ast",
+                side_effect=error,
+            ),
+            self.assertRaises(errors.SubprocessError) as ctx,
+        ):
+            h.convert(["k01/k01.md"], path=self.tmpdir)
+        self.assertEqual(ctx.exception.path, self.tmpdir)
+
     def test_conentfilter_link_converter(self):
         """ast contains a link: 'target.html#target_id'.
         It should get converted to 'ch003.xhtml#target_id'.
-        meta contains the key 'target_id' with the chapter number '3' as value."""
+        meta contains the key 'target_id' with the chapter number '3' as value.
+        """
         ast = {
             "blocks": [
-                {"t": "Link", "c": [["", [], []], [], ["target.html#target_id", ""]],}
+                {
+                    "t": "Link",
+                    "c": [["", [], []], [], ["target.html#target_id", ""]],
+                }
             ]
         }
         meta = {"ids": {"target_id": 3}}
@@ -297,7 +355,8 @@ class test_EPUBConverter(unittest.TestCase):
         ast contains a header with the id: 'header_id'.
         It should get converted to 'k03_header_id'.
         ast contains an image link with the id: 'image_id'.
-        It should get converted to 'image_k03_image_id'."""
+        It should get converted to 'image_k03_image_id'.
+        """
         ast = {
             "blocks": [
                 {
@@ -307,7 +366,11 @@ class test_EPUBConverter(unittest.TestCase):
                         [
                             {
                                 "t": "Image",
-                                "c": [["", [], []], [], ["k02/bilder/image.png", ""],],
+                                "c": [
+                                    ["", [], []],
+                                    [],
+                                    ["k02/bilder/image.png", ""],
+                                ],
                             }
                         ],
                         ["image#image_id", ""],
@@ -329,7 +392,10 @@ class test_EPUBConverter(unittest.TestCase):
         """
         ast = {"blocks": [{"t": "Header", "c": [1, ["image_id", [], []], []]}]}
         ast = pandocfilters.walk(
-            ast, pandoc.contentfilter.epub_convert_image_header_ids, "epub", None,
+            ast,
+            pandoc.contentfilter.epub_convert_image_header_ids,
+            "epub",
+            None,
         )
         self.assertTrue("image_image_id" in json.dumps(ast))
 
@@ -339,16 +405,25 @@ class test_EPUBConverter(unittest.TestCase):
         '<p id=\\"header_id1\\" class=\\"header pagebreak\\" data-level=\\"1\\">Text</p>'.
         ast contains a header with the id: 'header_id2', Level 2 and text 'Text'.
         It should get converted to
-        '<p id=\\"header_id2\\" class=\\"header\\" data-level=\\"2\\">Text</p>'."""
+        '<p id=\\"header_id2\\" class=\\"header\\" data-level=\\"2\\">Text</p>'.
+        """
         ast = {
             "blocks": [
                 {
                     "t": "Header",
-                    "c": [1, ["header_id1", [], []], [{"t": "Str", "c": "Text"}],],
+                    "c": [
+                        1,
+                        ["header_id1", [], []],
+                        [{"t": "Str", "c": "Text"}],
+                    ],
                 },
                 {
                     "t": "Header",
-                    "c": [2, ["header_id2", [], []], [{"t": "Str", "c": "Text"}],],
+                    "c": [
+                        2,
+                        ["header_id2", [], []],
+                        [{"t": "Str", "c": "Text"}],
+                    ],
                 },
             ]
         }
@@ -367,7 +442,8 @@ class test_EPUBConverter(unittest.TestCase):
     def test_conentfilter_update_image_location(self):
         """meta conatins 'k03' which is used as prefix for URI.
         ast contains a image with path: 'image.png'.
-        It should get converted to 'k03/image.png'."""
+        It should get converted to 'k03/image.png'.
+        """
         ast = {"blocks": [{"t": "Image", "c": [["", [], []], [], ["image.png", ""]]}]}
         meta = "k03"
         ast = pandocfilters.walk(
@@ -377,10 +453,14 @@ class test_EPUBConverter(unittest.TestCase):
 
     def test_conentfilter_create_back_link_ids(self):
         """ast contains a link with the id: 'target_id'.
-        It should get converted to 'target_id_back'."""
+        It should get converted to 'target_id_back'.
+        """
         ast = {
             "blocks": [
-                {"t": "Link", "c": [["", [], []], [], ["target.html#target_id", ""]],}
+                {
+                    "t": "Link",
+                    "c": [["", [], []], [], ["target.html#target_id", ""]],
+                }
             ]
         }
         ast = pandocfilters.walk(
@@ -392,7 +472,8 @@ class test_EPUBConverter(unittest.TestCase):
         """meta contains the key 'image_id_back' with the chapter number '3' as value.
         ast contains a RawBlock which includes the id in a paragraph: 'image_id'.
         The paragraph should contain the backlink with the target 'image_id_back'
-        after the filter."""
+        after the filter.
+        """
         ast = {
             "blocks": [
                 {
@@ -416,7 +497,8 @@ class test_EPUBConverter(unittest.TestCase):
         """meta contains '{'chapter': 1, 'ids': {}}'.
         'chapter' in meta should be increased to 2.
         'ids' should contain '{'image_id': 1, 'header_id': 2, 'target_id': 2}'
-        after the filter."""
+        after the filter.
+        """
         ast = {
             "blocks": [
                 {
@@ -429,7 +511,11 @@ class test_EPUBConverter(unittest.TestCase):
                 {"t": "Header", "c": [1, ["header_id", [], []], []]},
                 {
                     "t": "Link",
-                    "c": [["target_id", [], []], [], ["target.html#target_id", ""],],
+                    "c": [
+                        ["target_id", [], []],
+                        [],
+                        ["target.html#target_id", ""],
+                    ],
                 },
             ]
         }
@@ -543,3 +629,51 @@ class TestNavbarGeneration(unittest.TestCase):
             )
             + repr(start),
         )
+
+
+class TestFile2JsonAst(unittest.TestCase):
+    """Load Markdown files as Pandoc AST."""
+
+    def test_that_pandoc_errors_name_file(self):
+        """Attach absolute path of file to Pandoc error."""
+        with (
+            tempfile.NamedTemporaryFile("w", suffix=".md") as file,
+            unittest.mock.patch(
+                "MAGSBS.pandoc.contentfilter.load_pandoc_ast",
+                side_effect=errors.SubprocessError(["pandoc"], "failed"),
+            ),
+            self.assertRaises(errors.SubprocessError) as ctx,
+        ):
+            pandoc.contentfilter.file2json_ast(file.name)
+        self.assertEqual(ctx.exception.path, os.path.abspath(file.name))
+
+
+class TestExecute(unittest.TestCase):
+    """Run subprocesses with UTF-8 text exchange."""
+
+    ECHO = [
+        sys.executable,
+        "-c",
+        "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())",
+    ]
+
+    def test_that_text_round_trips_as_utf8(self):
+        """Send and receive umlauts as UTF-8, independent of locale and stdout."""
+        stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        with (
+            unittest.mock.patch("locale.getencoding", return_value="ascii"),
+            unittest.mock.patch("sys.stdout", stdout),
+        ):
+            self.assertEqual(pandoc.formats.execute(self.ECHO, "Größe ∑"), "Größe ∑")
+
+    def test_that_failing_command_reports_stderr(self):
+        """Include stderr of failed command in error."""
+        args = [sys.executable, "-c", "import sys; sys.exit('Fehler: Größe')"]
+        with self.assertRaises(errors.SubprocessError) as ctx:
+            pandoc.formats.execute(args)
+        self.assertIn("Fehler: Größe", ctx.exception.message)
+
+    def test_that_missing_command_raises_subprocess_error(self):
+        """Report missing program as SubprocessError."""
+        with self.assertRaises(errors.SubprocessError):
+            pandoc.formats.execute(["matuc-does-not-exist"])

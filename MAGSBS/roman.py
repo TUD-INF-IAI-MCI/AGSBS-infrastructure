@@ -16,6 +16,7 @@ __license__ = "Python"
 
 import re
 
+
 # Define exceptions
 class RomanError(Exception):
     pass

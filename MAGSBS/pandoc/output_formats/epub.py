@@ -1,4 +1,5 @@
 """HTML output format."""
+
 # vim: set expandtab sts=4 ts=4 sw=4:
 # This is free software, licensed under the LGPL v3. See the file "COPYING" for
 # details.
@@ -8,11 +9,12 @@ import json
 import os
 import shutil
 import tempfile
+
 import pandocfilters
+
 from ... import errors, mparser
 from .. import contentfilter
-from ..formats import execute, ConversionProfile, OutputGenerator
-
+from ..formats import ConversionProfile, OutputGenerator, execute
 
 CSS_TEMPLATE = """/* This defines styles and classes used in the book */
 body { margin: 5%; text-align: justify; font-size: medium; }
@@ -118,12 +120,16 @@ class EpubConverter(OutputGenerator):
             raise ValueError("path needs to be specified to save epub.")
         if not files:
             return
+        document_cache = kwargs.get("document_cache")
         file_info = EpubConverter.__generate_file_structure(files)
         try:
-            ast = self.__generate_ast(file_info, kwargs["path"])
+            ast = self.__generate_ast(file_info, kwargs["path"], document_cache)
             self.__convert_document(ast, kwargs["path"])
         except errors.MAGSBS_error as err:
-            raise err
+            # lecture-wide steps lack file; report lecture root
+            if not err.path:
+                err.path = kwargs["path"]
+            raise
         finally:
             self.cleanup()
 
@@ -147,7 +153,8 @@ class EpubConverter(OutputGenerator):
     def __generate_file_structure(files):
         """generates a structure which makes it possible to convert everything
         in order.
-        The correct order is given by LECTURE_ORDER."""
+        The correct order is given by LECTURE_ORDER.
+        """
         # generate dict to handle files in correct order later
         file_info = {}
         for key in EpubConverter.LECTURE_ORDER:
@@ -168,52 +175,59 @@ class EpubConverter(OutputGenerator):
                 file_info[name].append({"chapter": chapter, "path": file_name})
         return file_info
 
-    def __generate_ast(self, file_info, path):
-        """reads all files and generate one ast in correct order."""
+    def __generate_ast(self, file_info, path, document_cache=None):
+        """Read all files and merge them into one AST in lecture order."""
         ast = {}
         for key in self.LECTURE_ORDER:
             for entry in file_info[key]:
-                with open(entry["path"], "r", encoding="utf-8") as file:
-                    json_ast = contentfilter.load_pandoc_ast(file.read())
-                    try:
-                        # this alters the Pandoc document AST -- no return required
-                        contentfilter.convert_formulas(
-                            entry["path"],
-                            "bilder",
-                            json_ast,
-                        )
-                    except errors.MathError as err:
-                        EpubConverter.__handle_error(path, err)
-                    self.__apply_filters(
+                json_ast = self.__get_json_ast(entry["path"], document_cache)
+                try:
+                    # this alters the Pandoc document AST -- no return required
+                    contentfilter.convert_formulas(
+                        entry["path"],
+                        "bilder",
                         json_ast,
-                        self.CHAPTER_CONTENT_FILTERS,
-                        path,
-                        os.path.dirname(entry["path"]),
                     )
-                    if key == "images":
-                        self.__apply_filters(json_ast, self.IMAGE_CONTENT_FILTERS, path)
-                    elif key == "backmatter":
-                        self.__apply_filters(
-                            json_ast, self.BACKMATTER_CONTENT_FILTERS, path
-                        )
-                    elif key in self.SPECIAL_MD_FILES:
-                        self.__apply_filters(
-                            json_ast, self.SPECIAL_MD_CONTENT_FILTERS, path
-                        )
-                    if ast:
-                        ast["blocks"].extend(json_ast["blocks"])
-                    else:
-                        ast = json_ast
+                except errors.MathError as err:
+                    EpubConverter.__handle_error(entry["path"], err)
+                self.__apply_filters(
+                    json_ast,
+                    self.CHAPTER_CONTENT_FILTERS,
+                    path,
+                    os.path.dirname(entry["path"]),
+                )
+                if key == "images":
+                    self.__apply_filters(json_ast, self.IMAGE_CONTENT_FILTERS, path)
+                elif key == "backmatter":
+                    self.__apply_filters(
+                        json_ast, self.BACKMATTER_CONTENT_FILTERS, path
+                    )
+                elif key in self.SPECIAL_MD_FILES:
+                    self.__apply_filters(
+                        json_ast, self.SPECIAL_MD_CONTENT_FILTERS, path
+                    )
+                if ast:
+                    ast["blocks"].extend(json_ast["blocks"])
+                else:
+                    ast = json_ast
         meta_ast = contentfilter.load_pandoc_ast(
             YAML_TEMPLATE.format(**self.get_meta_data())
         )
         ast["meta"] = meta_ast["meta"]
         return ast
 
+    @staticmethod
+    def __get_json_ast(path, document_cache=None):
+        """Return modifiable AST of document, from cache if given."""
+        if document_cache is not None:
+            return document_cache.get_copy(path)
+        return contentfilter.file2json_ast(path)
+
     # pylint: disable=too-many-locals
     def __convert_document(self, json_ast, path):
         """Convert an ast. It takes a converter which takes
-        actual care of the underlying format."""
+        actual care of the underlying format.
+        """
         if not json_ast:
             return  # skip empty asts
         # meta data which is used in more than one filter
@@ -225,9 +239,9 @@ class EpubConverter(OutputGenerator):
         pandoc_args = [
             "-s",
             "-N",
-            "--css={}".format(self.css_path),
+            f"--css={self.css_path}",
             "--toc-depth={}".format(self.get_meta_data()["TocDepth"]),
-            '--resource-path="{}"'.format(os.getcwd()),
+            f'--resource-path="{os.getcwd()}"',
         ]
         # for 'blind' see __apply_filters, doesn't need a Pandoc argument
         if self.get_profile() is ConversionProfile.VisuallyImpairedDefault:

@@ -1,9 +1,9 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
 # absolute imports are fine: test cases are running from the source root anyway
+import unittest
+
 import MAGSBS.quality_assurance.markdown as ma
 import MAGSBS.quality_assurance.meta as meta
-
-import unittest
 
 
 class TestPageNumbersWithoutDashes(unittest.TestCase):

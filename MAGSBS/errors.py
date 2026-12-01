@@ -1,6 +1,7 @@
 """Error classes to be used in the whole MAGSBS module. Ideally 90 % of all
 exceptions would be caught and re-raised (if applicable) with sensible
-contextual information."""
+contextual information.
+"""
 # vim: set expandtab sts=4 ts=4 sw=4:
 # This is free software, licensed under the LGPL v3. See the file "COPYING" for
 # details.
@@ -25,7 +26,8 @@ class MAGSBS_error(Exception):
     def to_json(self, **kwargs):
         """Convert error object to json with attributes message, line and path
         (if they exist). **kwargs can be used to include more keys in the
-        dictionary."""
+        dictionary.
+        """
         data = collections.OrderedDict()
         if self.path:
             data["path"] = self.path
@@ -39,7 +41,7 @@ class MAGSBS_error(Exception):
         return data
 
     def __str__(self):
-        fmt = lambda b, pre: ("" if not b else "%s%s" % (pre, b))
+        fmt = lambda b, pre: "" if not b else "%s%s" % (pre, b)
         pathlinepos = "%s%s%s" % (
             fmt(self.path, ""),
             fmt(self.line, ", "),
@@ -49,33 +51,35 @@ class MAGSBS_error(Exception):
 
 
 class SubprocessError(MAGSBS_error):
-    """SubprocessError(command, message, path)
-    command     May be a string or a list like it is passed to subprocess.Popen;
-                it'll be displayed in the error message.
-    message     Can be either command output or a descriptive message.
-    path        Directory in which the subprocess was run in. os.path.abspath is
-                executed on this path.
+    """Report failed subprocess.
 
-    The error object will have attributes called command, message, path and line
-    number (where the last may be None).
+    command     String or list as passed to subprocess.Popen; shown in message.
+    message     Command output or descriptive message.
+    path        File or directory affected by error; made absolute. Leave unset
+                if unknown, so callers can fill in context.
+
+    The error object has attributes command, message, path and line; path and
+    line may be None.
     """
 
-    def __init__(self, command, message, path=os.getcwd(), line=None):
+    def __init__(self, command, message, path=None, line=None):
+        """Record command, its output and affected path."""
         self.command = (
             " ".join(map(shlex.quote, command))
             if isinstance(command, list)
             else command
         )
         cmd = self.command
-        self.message = _(f"error while running: {cmd}\n{message}")
+        self.message = (
+            _("error while running: {command}").format(command=cmd) + f"\n{message}"
+        )
         super().__init__(message)
-        self.path = os.path.abspath(path)
+        self.path = os.path.abspath(path) if path else None
         self.line = line
 
     def __str__(self):
-        return self.message.rstrip() + (
-            "" if not self.path else "\n  Path: " + self.path
-        )
+        """Format message; append path if known."""
+        return self.message.rstrip() + (f"\n  Path: {self.path}" if self.path else "")
 
 
 class ConfigurationError(MAGSBS_error):
@@ -93,13 +97,14 @@ class ConfigurationError(MAGSBS_error):
                 if os.path.isdir(self.path)
                 else _("in configuration")
             ) + " "
-        return "{} {}: {}".format(prefix, self.path, self.message)
+        return f"{prefix} {self.path}: {self.message}"
 
 
 class StructuralError(MAGSBS_error):
     """StructuralError(msg, path)
     Structural errors like wrong file name endings, wrong directory structures,
-    etc."""
+    etc.
+    """
 
     def __init__(self, msg, path):
         self.message = msg
@@ -115,7 +120,8 @@ class FormattingError(MAGSBS_error):
     """FormattingError(msg, excerpt, path=None)
     Report formatting error. It is adviced to provide a path, but it is not
     mandatory. The `excerpt` is used to show an example of where the formatting
-    error occurred."""
+    error occurred.
+    """
 
     def __init__(self, msg, excerpt, path=None, line=None):
         self.excerpt = excerpt

@@ -18,11 +18,12 @@ def make_headings(**headings):
         bilder -> k01/bilder.md.
     Directories and files are created. If the first item of the supplied list is
     a string, the file (as given by path) is created and populated with that
-    content."""
+    content.
+    """
     proper_headings = {}
     for path, headings in headings.items():
         if path.startswith("k"):
-            path = "{}/{}.md".format(path, path[:3])
+            path = f"{path}/{path[:3]}.md"
         else:
             path = "k01/%s.md" % path
         if isinstance(headings[0], str):
@@ -79,7 +80,12 @@ class TestDetectEmptyImageDescriptions(unittest.TestCase):
 
     def test_that_missing_descriptions_at_end_of_file_detected(self):
         h = make_headings(
-            bilder=["# ok\n##ok II\n\ndesc\n\n## ok III\n\n", (1, 1), (2, 2), (2, 6),]
+            bilder=[
+                "# ok\n##ok II\n\ndesc\n\n## ok III\n\n",
+                (1, 1),
+                (2, 2),
+                (2, 6),
+            ]
         )
         self.assertTrue(check(h))
 

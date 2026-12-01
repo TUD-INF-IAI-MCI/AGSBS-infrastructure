@@ -7,20 +7,20 @@
 
 import os
 
-from . import config
-from .config import MetaInfo
+from . import config, errors
 from .common import is_valid_file
-from . import errors
+from .config import MetaInfo
 
 # pylint: disable=redefined-builtin
 
 
 class FileWalker:
     """Abstraction class to provide functionality as offered by os.walk(), but
-omit certain files and folders.
+    omit certain files and folders.
 
-Ignored: folders like images, bilder, .git, .svn
-Files picked up: ending on configured file endings."""
+    Ignored: folders like images, bilder, .git, .svn
+    Files picked up: ending on configured file endings.
+    """
 
     def __init__(self, path):
         if not os.path.exists(path):
@@ -38,7 +38,8 @@ Files picked up: ending on configured file endings."""
 
     def set_ignore_non_chapter_prefixed(self, x):
         """Ignore files and directories which do not adhere to the common
-        lecture structure."""
+        lecture structure.
+        """
         self.exclude_non_chapter_prefixed = x
 
     def interesting_dir(self, directory):
@@ -93,9 +94,10 @@ Files picked up: ending on configured file endings."""
 def get_markdown_files(dir, all_markdown_files=False):
     """This function returns output similar to os.walk(), but restricting files
     to the file extension .md.
-Internally it uses the FileWalker class.
-If all_markdown_files is set, files not compliant with the directory structure
-definitions are listed, too."""
+    Internally it uses the FileWalker class.
+    If all_markdown_files is set, files not compliant with the directory structure
+    definitions are listed, too.
+    """
     fw = FileWalker(dir)
     fw.set_ignore_non_chapter_prefixed(not all_markdown_files)
     fw.set_endings([".md"])
@@ -105,15 +107,15 @@ definitions are listed, too."""
 class InitLecture:
     """InitLecture()
 
-Initialize folder structure for a lecture.
+    Initialize folder structure for a lecture.
 
-builder = InitLecture(path, numOfChapters, lang='de')
-builder.set_no_chapters(True|False) # use kxx or blattxx
-# number of appendix chapters, 0 by default
-builder.set_amount_appendix_chapters(2)
-builder.set_has_preface(True) # create preface chapter
-builder.generate_structure() # also inits a basic configuration
-"""
+    builder = InitLecture(path, numOfChapters, lang='de')
+    builder.set_no_chapters(True|False) # use kxx or blattxx
+    # number of appendix chapters, 0 by default
+    builder.set_amount_appendix_chapters(2)
+    builder.set_has_preface(True) # create preface chapter
+    builder.generate_structure() # also inits a basic configuration
+    """
 
     def __init__(self, path, numOfChapters, lang="de"):
         self.__lang = lang
@@ -138,8 +140,9 @@ builder.generate_structure() # also inits a basic configuration
 
     def __create_chapter(self, prefix, number, images_file, translator):
         """Init a chapter, the corresponding MarkDown file and optionally a
-image description file as well. This method assums that it is called from the
-new lecture root."""
+        image description file as well. This method assums that it is called from the
+        new lecture root.
+        """
         _ = translator
         path = prefix + str(number).zfill(2)
         if not os.path.exists(path):
@@ -163,7 +166,8 @@ new lecture root."""
 
     def generate_structure(self):
         """Create file system structure for the lecture, as configured.
-Initialize basic configuration as well."""
+        Initialize basic configuration as well.
+        """
         if not os.path.exists(self.__path):
             os.mkdir(self.__path)
         cwd = os.getcwd()

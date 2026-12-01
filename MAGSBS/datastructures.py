@@ -5,13 +5,11 @@
 """Common datastructures."""
 
 import enum
+import locale
 import os
-import sys
 import re
 
-from . import common
-from . import errors
-from . import roman
+from . import common, errors, roman
 
 CHAPTERNUM = re.compile(r"^[a-z|A-Z]+(\d\d).*\.md")
 HEADING_ATTRIBUTES = re.compile(r"^(#\w+\s*|\.\w+\s*|\w+=\w+\s*)+$")
@@ -19,9 +17,10 @@ HEADING_ATTRIBUTES = re.compile(r"^(#\w+\s*|\.\w+\s*|\w+=\w+\s*)+$")
 
 def gen_id(text, attributes=None):
     """gen_id(text) -> label
-This function tries to generate the same labels as pandoc for anchors.
-If id is presented within list of attributes (in a form "#id"), than it is
-used for generation and the text itself is ignored."""
+    This function tries to generate the same labels as pandoc for anchors.
+    If id is presented within list of attributes (in a form "#id"), than it is
+    used for generation and the text itself is ignored.
+    """
     if attributes:  # generation of id if it is in the list of attributes
         for attr in attributes:
             if attr.startswith("#"):
@@ -48,35 +47,21 @@ used for generation and the text itself is ignored."""
     return "".join(res_id)
 
 
-def get_encoding():
-    """Return encoding for stdin/stdout."""
-    encoding = sys.getdefaultencoding()  # fallback
-    if hasattr(sys.stdout, encoding) and sys.stdout.encoding:
-        encoding = sys.stdout.encoding
-    return encoding
-
-
 def decode(in_bytes):
-    """Safe version to decode data from subprocesses."""
+    """Decode subprocess output without failing on unknown encodings.
+
+    Try UTF-8, as used by Pandoc, then locale encoding; drop undecodable bytes
+    as last resort.
+    """
     if not isinstance(in_bytes, bytes):
         return in_bytes
-    else:
-        encodings = [get_encoding()]
-        # add some more:
-        import locale
-
-        if not locale.getdefaultlocale()[1] in encodings:
-            encodings.insert(0, locale.getdefaultlocale()[1])
-        output = None
-        while encodings and not output:
-            encoding = encodings.pop()
-            try:
-                output = in_bytes.decode(encoding)
-            except UnicodeDecodeError:
-                pass
-        if not output:
-            output = in_bytes.decode("utf-8", errors="ignore")
-        return output
+    for encoding in dict.fromkeys(["utf-8", locale.getencoding()]):
+        try:
+            if output := in_bytes.decode(encoding):
+                return output
+        except UnicodeDecodeError:
+            pass
+    return in_bytes.decode("utf-8", errors="ignore")
 
 
 def is_attributes(text):
@@ -85,7 +70,8 @@ def is_attributes(text):
     https://michelf.ca/projects/php-markdown/extra/#spe-attr. This syntax
     is used by pandoc, see https://pandoc.org/MANUAL.html#header-identifiers.
     Note: Shortcut {-} allowed by pandoc is also considered as correct
-    representation of attribute. """
+    representation of attribute.
+    """
     if text == "-":
         return True  # shortcut for unnumbered given by pandoc
     return re.match(HEADING_ATTRIBUTES, text)
@@ -104,7 +90,8 @@ def extract_label_and_attributes(text):
     It returns the tuple. First part represents a label for heading (i.e.
     original text without extracting part that contains attributes). Second
     part of the tuple is a list of attributes (whitespaces are used as a
-    separator)."""
+    separator).
+    """
     attributes = []  # parsed attributes
     label = text.strip()  # remove redundant whitespaces
     start_index = label.rfind("{")  # find last opening curly bracket
@@ -137,33 +124,38 @@ def extract_label_and_attributes(text):
 
 def detect_is_numbered(attributes):
     """Returns True when attributes do not contain either "-" or ".unnumbered.
-    False otherwise. """
+    False otherwise.
+    """
     return "-" not in attributes and ".unnumbered" not in attributes
 
 
 class Heading:
     """heading(text, level)
 
-This class represents a heading to ease the handling of headings.
-For specifying the type of a heading, Heading.Type is used, which is an enum.
-Given text is parsed in the constructor - it is divided to the label of
-the heading and attributes. E.g. "Heading {#id .class key=value}" is parsed to
-label "Heading" and attributes "{#id .class key=value}".
-"""
+    This class represents a heading to ease the handling of headings.
+    For specifying the type of a heading, Heading.Type is used, which is an enum.
+    Given text is parsed in the constructor - it is divided to the label of
+    the heading and attributes. E.g. "Heading {#id .class key=value}" is parsed to
+    label "Heading" and attributes "{#id .class key=value}".
+    """
 
     class Type(enum.Enum):
         NORMAL = 0  # most headings are of that type
         APPENDIX = 1
         PREFACE = 2
 
-    def __init__(self, text, level):
+    def __init__(self, text, level, identifier=None, is_numbered=None):
         self.__line_number = None
         # removes attributes from the text
         self.__text, attributes = extract_label_and_attributes(text)
         # detect if heading is numbered
-        self.__is_numbered = detect_is_numbered(attributes)
+        self.__is_numbered = (
+            detect_is_numbered(attributes) if is_numbered is None else is_numbered
+        )
         # id is generated from the parsed text
-        self.__id = gen_id(self.__text, attributes)
+        self.__id = (
+            gen_id(self.__text, attributes) if identifier is None else identifier
+        )
         self.__level = level
         self.__chapter_number = None
         self.__type = Heading.Type.NORMAL
@@ -195,7 +187,8 @@ label "Heading" and attributes "{#id .class key=value}".
 
     def get_id(self):
         """Return the id as generated by Pandoc (also called label in other
-                contextes) which serves as an anchor to this link."""
+        contextes) which serves as an anchor to this link.
+        """
         return self.__id
 
     def set_text(self, text):
@@ -223,18 +216,20 @@ def extract_chapter_number(path):
     9
     The path is optional, only the file name is required, but as shown above
     both is fine. If the file name does not follow naming conventions, a
-    StructuralError is raised."""
+    StructuralError is raised.
+    """
     match = re.search(r"^(?:[a-z|A-Z]+)(\d+)\.md$", os.path.basename(path))
     if not match or len(match.groups()[0]) < 2:
         raise errors.StructuralError(
-            _("the file does not follow naming " "conventions"), path
+            _("the file does not follow naming conventions"), path
         )
     return int(match.groups()[0][:2])
 
 
 class FileHeading(Heading):
     """Heading which extracts chapter number and heading type from given file
-    name. File name may not be a path but only the file name"""
+    name. File name may not be a path but only the file name
+    """
 
     def __init__(self, text, level, file_name):
         super().__init__(text, level)
@@ -253,9 +248,7 @@ class FileHeading(Heading):
         elif startswith(file_name, common.VALID_APPENDIX_BGN):
             super().set_type(Heading.Type.APPENDIX)
         else:
-            raise ValueError(
-                "Couldn't extract heading type from '{}'".format(file_name)
-            )
+            raise ValueError(f"Couldn't extract heading type from '{file_name}'")
 
         self.set_chapter_number(extract_chapter_number(file_name))
 
@@ -269,7 +262,6 @@ class FileCache:
     appendix and main chapters. Files not ending on `.md` are ignored.
 
     Example:
-
     >>> FileCache(os.walk('/path/to/some/lecture/root'))
     >>> f.get_neighbours_for('k01/k01.md') # might return
     [(v01', 'v01.md'), ('k02', 'k02.md')]
@@ -309,7 +301,7 @@ class FileCache:
                     self.__appendix.append((relative_dirname, file))
                 else:
                     raise errors.StructuralError(
-                        ("The chapter prefix %s is " "unknown") % prefix,
+                        ("The chapter prefix %s is unknown") % prefix,
                         os.path.join(directory, file),
                     )
         self.__preface.sort()
@@ -329,7 +321,7 @@ class FileCache:
         Example:
             >>> x.get_neighbours_for('/foo/bar/k03/k03.md')
             ('k02/k02.md', None) # has no next chapter
-            """
+        """
         directory, file_name = os.path.split(os.path.abspath(path))
         directory = os.path.basename(directory)
         file_path = (directory, file_name)
@@ -341,7 +333,8 @@ class FileCache:
                 return (previous, succ)
         # if this code fragment is reached, file was not contained in list
         raise errors.StructuralError(
-            ("The file was not found in the lecture. " "This indicates a bug."), path,
+            ("The file was not found in the lecture. This indicates a bug."),
+            path,
         )
 
 
@@ -350,7 +343,8 @@ class PageNumber:
     string like "page" or "slide), a boolean arabic (if False, roman), a boolean
     uppercase determining the case of the number if it is roman (if False, lower
     case) and a number. Number can be a range, too. Optionally, the source code
-    line number can be stored as well."""
+    line number can be stored as well.
+    """
 
     def __init__(self, identification, number, is_arabic=True, is_uppercase=True):
         self.arabic = is_arabic
@@ -369,7 +363,8 @@ class PageNumber:
 
     def format(self):
         """Format this page number to a Markdown page number representation.
-        Note: this is one of the MAGSBS-syntax extensions."""
+        Note: this is one of the MAGSBS-syntax extensions.
+        """
         return "|| - %s %s -" % (self.identifier, str(self))
 
 
@@ -411,7 +406,8 @@ class Reference:
     @staticmethod
     def __clear_link(uri):
         """This method removes the opening angle bracket from the beginning
-        of the link and closing angle bracket from the link end."""
+        of the link and closing angle bracket from the link end.
+        """
         if not uri:
             return None
 
@@ -426,7 +422,8 @@ class Reference:
     def __replace_end_of_lines(uri):
         """This method replaces the \n and \\n with spaces.
         Note: This simulates the pandoc behavior for generating href attribute
-        for references."""
+        for references.
+        """
         output = ""
         i = 0
         escape_next = False

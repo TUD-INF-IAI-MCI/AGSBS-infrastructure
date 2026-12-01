@@ -8,13 +8,14 @@ The version is automatically extracted from MAGSBS.config.VERSION.
 Dependencies:
 
 * nsis (Nullsoft Installer)
-* python >= 3.4
+* python >= 3.13
 * pandocfilters
 * 7z or unzip (command-line programs)
 If running from Windows: haskell-platform
 """
 
-import os, os.path as path
+import os
+import os.path as path
 import shutil
 import subprocess
 import sys
@@ -48,7 +49,8 @@ class SetUp:
     def check_for_command(self, cmd, debian_pkg, install_otherwise, silent=False):
         """Check whether given command exists and give instruction how to
         install, if not found. If silent=True, no messages are printed and
-        True/False is returned."""
+        True/False is returned.
+        """
         if shutil.which(cmd):
             return True
         else:
@@ -81,7 +83,9 @@ class SetUp:
     def detect_build_dependencies(self):
         if self.needs_wine:
             self.check_for_command(
-                "wine", "wine64", "Install it from https://www.winehq.org/download",
+                "wine",
+                "wine64",
+                "Install it from https://www.winehq.org/download",
             )
             # detect python; -h switch is used to notprint output
             if os.system("wine python -h 2>&1 > /dev/null"):
@@ -91,14 +95,17 @@ class SetUp:
                 )
         else:
             self.check_for_command(
-                "python", "python3", "Install it from https://www.winehq.org/download",
+                "python",
+                "python3",
+                "Install it from https://www.winehq.org/download",
             )
 
         import re
 
         # detect python version
         proc = subprocess.Popen(
-            self.python_command.split(" ") + ["--version"], stdout=subprocess.PIPE,
+            self.python_command.split(" ") + ["--version"],
+            stdout=subprocess.PIPE,
         )
         data = proc.communicate()[0].decode(sys.getdefaultencoding())
         if proc.wait():
@@ -116,7 +123,7 @@ class SetUp:
 
         # test for pyinstaller
         self.check_for_command(
-            "pyinstaller", "pyinstaller", "Please run" "pip install pyinstaller"
+            "pyinstaller", "pyinstaller", "Please runpip install pyinstaller"
         )
         self.check_for_module("pandocfilters")
         # check for nsis generator
@@ -134,7 +141,7 @@ class SetUp:
         # pylint: disable=unused-variable,multiple-imports
         # fetch gladtex
         os.mkdir(BUILD_DIRECTORY)
-        import io, urllib.request, zipfile
+        import urllib.request
 
         # fetch pandoc installer, extract pandoc.exe (is a static binary)
         tmp = os.path.join(BUILD_DIRECTORY, "tmp.pandoc")
@@ -168,7 +175,8 @@ def clean():
 
 def get_size(directory):
     """Return the size of a directory by recursively querying the size of all
-    files in it."""
+    files in it.
+    """
     size = 0
     for path, _, files in os.walk(directory):
         for file in files:
@@ -178,7 +186,8 @@ def get_size(directory):
 
 def update_installer_info(filename, version, total_size_kb):
     """Update fields in the installer nsi script like size and version
-    number."""
+    number.
+    """
     vlist = tuple(version.version)
     data = []
     with open(filename, encoding="utf-8") as file:
@@ -200,7 +209,8 @@ def update_installer_info(filename, version, total_size_kb):
 
 def compile_scripts(command, target):
     """Compile matuc using py2exe. Cross-compilation is determined by
-    `python_command` (either 'python' or 'wine python')."""
+    `python_command` (either 'python' or 'wine python').
+    """
     installer_src = path.dirname(path.abspath(__file__))
     mod_path = path.join(path.dirname(installer_src), "MAGSBS")
     import gleetex  # required for getting path to gleetex module
@@ -243,7 +253,9 @@ def build_installer():
     from MAGSBS.config import VERSION
 
     update_installer_info(
-        os.path.join(BUILD_DIRECTORY, "matuc.nsi"), VERSION, get_size(BUILD_DIRECTORY),
+        os.path.join(BUILD_DIRECTORY, "matuc.nsi"),
+        VERSION,
+        get_size(BUILD_DIRECTORY),
     )
     # remove existing binary installer
     out_file = "matuc-installer-" + str(VERSION) + ".exe"
