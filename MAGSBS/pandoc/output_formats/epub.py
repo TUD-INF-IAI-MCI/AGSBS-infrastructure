@@ -216,7 +216,7 @@ class EpubConverter(OutputGenerator):
     def __get_json_ast(path, document_cache=None):
         if document_cache is not None:
             return document_cache.get_copy(path)
-        with open(path, "r", encoding="utf-8") as file:
+        with open(path, encoding="utf-8") as file:
             return contentfilter.load_pandoc_ast(file.read())
 
     # pylint: disable=too-many-locals
@@ -234,9 +234,9 @@ class EpubConverter(OutputGenerator):
         pandoc_args = [
             "-s",
             "-N",
-            "--css={}".format(self.css_path),
+            f"--css={self.css_path}",
             "--toc-depth={}".format(self.get_meta_data()["TocDepth"]),
-            '--resource-path="{}"'.format(os.getcwd()),
+            f'--resource-path="{os.getcwd()}"',
         ]
         # for 'blind' see __apply_filters, doesn't need a Pandoc argument
         if self.get_profile() is ConversionProfile.VisuallyImpairedDefault:

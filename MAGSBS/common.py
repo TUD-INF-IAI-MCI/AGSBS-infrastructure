@@ -67,7 +67,7 @@ subsequent calls, the already created instance is returned.  """
 def format_warning(warning):
     if not hasattr(warning, "get") or not warning.get("message"):
         raise TypeError(
-            ('Expected a dictionary with at least a key called "message."')
+            'Expected a dictionary with at least a key called "message."'
         )
     string = ["Warning: ", warning.pop("message"), "\n"]
     for key, val in warning.items():

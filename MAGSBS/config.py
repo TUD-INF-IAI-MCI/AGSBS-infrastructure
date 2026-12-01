@@ -63,7 +63,7 @@ def get_semester():
     if month < 3 or month >= 9:
         year = year - 1 if month < 3 else year  # WS starts at end of last year
         return f"WS {year}/{year + 1}"
-    return "SS {}".format(year)
+    return f"SS {year}"
 
 
 def get_lnum_of_tag(path, tag):
@@ -73,7 +73,7 @@ def get_lnum_of_tag(path, tag):
     tag = tag.replace("{http://purl.org/dc/elements/1.1}", "").replace(
         "{http://elvis.inf.tu-dresden.de}", "MAGSBS:"
     )
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         for lnum, line in enumerate(f.readlines()):
             if tag in line:
                 return lnum + 1
@@ -203,7 +203,7 @@ instead.
         normalize_keys = lambda k: k.split(":")[-1]  # strip namespace
         xmlkey2dict = {normalize_keys(key.value): key for key in MetaInfo}
 
-        with open(self.__path, "r", encoding="utf-8") as data_source:
+        with open(self.__path, encoding="utf-8") as data_source:
             root = ET.fromstring(data_source.read())
             normalize_tag = lambda x: (x[x.find("}") + 1 :] if "}" in x else x)
             version_read = False
@@ -418,8 +418,8 @@ class Translate:
             "yellow": ("jaune",) * 2,
         }.items():
             masc, fem = trans
-            self.en_fr["%s frame" % colour] = "Cadre {} autour du texte".format(masc)
-            self.en_fr["%s box" % colour] = "Bulle {} de texte".format(fem)
+            self.en_fr["%s frame" % colour] = f"Cadre {masc} autour du texte"
+            self.en_fr["%s box" % colour] = f"Bulle {fem} de texte"
 
         self.en_de = {
             "preface": "vorwort",
@@ -459,8 +459,8 @@ class Translate:
             "violet": "violetter",
             "yellow": "gelber",
         }.items():
-            self.en_de["%s frame" % colour] = "{} Rahmen".format(trans)
-            self.en_de["%s box" % colour] = "{} Kasten".format(trans)
+            self.en_de["%s frame" % colour] = f"{trans} Rahmen"
+            self.en_de["%s box" % colour] = f"{trans} Kasten"
 
         self.lang = "de"
 

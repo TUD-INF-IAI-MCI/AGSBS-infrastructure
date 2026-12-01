@@ -256,7 +256,7 @@ class FileHeading(Heading):
             super().set_type(Heading.Type.APPENDIX)
         else:
             raise ValueError(
-                "Couldn't extract heading type from '{}'".format(file_name)
+                f"Couldn't extract heading type from '{file_name}'"
             )
 
         self.set_chapter_number(extract_chapter_number(file_name))

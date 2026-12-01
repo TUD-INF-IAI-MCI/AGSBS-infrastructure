@@ -579,7 +579,7 @@ class DetectEmptyImageDescriptions(Mistake):
         if not imgdesc:
             return
         path, headings = imgdesc[0]
-        with open(path, "r", encoding="utf-8") as file:
+        with open(path, encoding="utf-8") as file:
             lines = file.readlines()
 
         headings = [h for h in headings if h.get_level() > 1]  # ignore level 1 headings

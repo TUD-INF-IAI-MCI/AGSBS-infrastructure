@@ -42,7 +42,7 @@ def format_extensions_list(extensions):
     if not extensions:
         raise ValueError(_("Expected a file extension, got nothing"))
     if len(extensions) == 1:
-        return ".{}".format(extensions[0])
+        return f".{extensions[0]}"
     return _(".{} or .{}").format(", .".join(extensions[:-1]), extensions[-1])
 
 

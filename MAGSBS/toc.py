@@ -65,7 +65,7 @@ By calling the function, the actual index is build."""
         if self.__document_cache is not None:
             return self.__retrieve_headings_from_ast(path)
 
-        with open(path, "r", encoding="utf-8") as cnt:
+        with open(path, encoding="utf-8") as cnt:
             paragraphs = mparser.file2paragraphs(cnt.read())
         headings = mparser.extract_headings(path, mparser.rm_codeblocks(paragraphs))
         heading_lines = [h.get_line_number() for h in headings]
@@ -203,10 +203,10 @@ class ChapterNumberEnumerator:
             )
         elif heading.get_chapter_number() is None or heading.get_level() is None:
             raise ValueError(
-                (
+                
                     "Neither get_level() nor get_chapter_number() "
                     "may be None for the given heading"
-                )
+                
             )
             # each chapter has its own sections, so if new chapter, reset all
             # section counter
@@ -402,6 +402,4 @@ the TOC corrrectly."""
         # unnumbered headings don't have their number, so space is used only
         # if prefix is used
         space = " " if prefix else ""
-        return "[{}{}{}]({}#{})".format(
-            prefix, space, heading.get_text(), path, heading.get_id()
-        )
+        return f"[{prefix}{space}{heading.get_text()}]({path}#{heading.get_id()})"

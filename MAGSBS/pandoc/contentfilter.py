@@ -50,12 +50,10 @@ def page_number_extractor(key, value, fmt, meta):
                 text = text[2:].lstrip().rstrip()
                 if fmt == "epub":
                     return html(
-                        '<p class="pagebreak"><span id="p{0}">{1}</span></p>'.format(
-                            pnum, text
-                        )
+                        f'<p class="pagebreak"><span id="p{pnum}">{text}</span></p>'
                     )
                 return html(
-                    '<p><span id="p{0}">{1}</span></p>'.format(pnum, text)
+                    f'<p><span id="p{pnum}">{text}</span></p>'
                 )
 
 
@@ -127,14 +125,14 @@ def epub_convert_header_ids(key, value, fmt, url_prefix, modify_ast=True):
                 and value[1][0]["t"]
                 and value[1][0]["t"] == "Image"
             ):
-                link_parts[1] = "image_{}".format(link_parts[1])
+                link_parts[1] = f"image_{link_parts[1]}"
             value[-1][0] = "#".join(link_parts)
 
 
 def epub_convert_image_header_ids(key, value, fmt, meta, modify_ast=True):
     """prepends all image header IDs with 'image_'"""
     if key == "Header" and value:
-        value[1][0] = "image_{}".format(value[1][0])
+        value[1][0] = f"image_{value[1][0]}"
 
 
 def epub_remove_images_from_toc(key, value, fmt, meta):
@@ -214,7 +212,7 @@ def epub_create_back_link_ids(key, value, fmt, meta, modify_ast=True):
             link_parts = link.split("#", 1)  # split in # once
             if len(link_parts) < 2 or not link_parts[1]:
                 return
-            value[0][0] = "{}_back".format(link_parts[1])
+            value[0][0] = f"{link_parts[1]}_back"
 
 
 def epub_create_back_links(key, value, fmt, meta):

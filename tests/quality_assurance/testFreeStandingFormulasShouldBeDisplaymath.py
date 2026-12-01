@@ -22,7 +22,7 @@ class testFormulasSpanningAParagraphShouldBeDisplayMath(unittest.TestCase):
             result = check(text)
             self.assertFalse(
                 result,
-                "expected no error when checking {}, got {}".format(text, repr(result)),
+                f"expected no error when checking {text}, got {repr(result)}",
             )
 
     def test_that_display_math_not_detected_by_chance(self):

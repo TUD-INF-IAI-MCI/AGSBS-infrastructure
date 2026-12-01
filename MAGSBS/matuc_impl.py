@@ -785,7 +785,7 @@ sub-directory configurations or initialization of a new project."""
             corrected.append({str(pnum.line_no): pnum.format()})
 
         if options.in_place:
-            with open(options.file, "r", encoding="utf-8") as f:
+            with open(options.file, encoding="utf-8") as f:
                 lines = f.read().split("\n")
                 # destructure list of dicts into list of tuples
                 for lnum, string in (x for d in corrected for x in d.items()):

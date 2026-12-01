@@ -24,7 +24,7 @@ class test_gen_id(unittest.TestCase):
         result = datastructures.gen_id(heading)
         self.assertTrue(
             "able---" in result,
-            "expected 'remarkable---' in id, got '{}'".format(result),
+            f"expected 'remarkable---' in id, got '{result}'",
         )
 
     def test_that_exclamation_marks_etc_do_not_cause_trouble(self):

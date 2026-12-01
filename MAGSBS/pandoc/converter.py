@@ -72,10 +72,10 @@ to the output, handles errors and checks for the correct encoding.
                 map(lambda c: c.PANDOC_FORMAT_NAME, self.converters)
             )
             raise NotImplementedError(
-                (
-                    "The configured format {} is not "
-                    "supported at the moment. Supported formats: {}"
-                ).format(format, supported_formats)
+                
+                    f"The configured format {format} is not "
+                    f"supported at the moment. Supported formats: {supported_formats}"
+                
             )
 
     def __update_metadata(self, conf):
@@ -102,10 +102,10 @@ to the output, handles errors and checks for the correct encoding.
             cache = datastructures.FileCache(file_walker.walk())
         else:
             raise TypeError(
-                (
+                
                     "files argument must be either a list or tuple of "
                     "file names or a FileCache object"
-                )
+                
             )
         return (cache, files)
 

@@ -93,7 +93,7 @@ class ConfigurationError(MAGSBS_error):
                 if os.path.isdir(self.path)
                 else _("in configuration")
             ) + " "
-        return "{} {}: {}".format(prefix, self.path, self.message)
+        return f"{prefix} {self.path}: {self.message}"
 
 
 class StructuralError(MAGSBS_error):

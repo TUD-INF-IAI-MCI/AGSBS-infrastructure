@@ -216,7 +216,7 @@ class HtmlConverter(OutputGenerator):
         if not self.needs_update(path):
             return
         if document_cache is None:
-            with open(path, "r", encoding="utf-8") as file:
+            with open(path, encoding="utf-8") as file:
                 document = file.read()
             if not document:
                 return  # skip empty documents
@@ -244,7 +244,7 @@ class HtmlConverter(OutputGenerator):
                 e.path = path
                 raise e from None
             if document is not None:
-                document = "{}\n\n{}\n\n{}\n".format(nav_start, document, nav_end)
+                document = f"{nav_start}\n\n{document}\n\n{nav_end}\n"
             else:
                 self.__add_navigation(json_ast, nav_start, nav_end)
         if json_ast is None:
@@ -394,7 +394,7 @@ class HtmlConverter(OutputGenerator):
 
         if page_numbers:
             navbar.append(trans.get_translation("pages").title() + ": ")
-            navbar.extend("[[{0}]](#p{0}), ".format(num) for num in page_numbers)
+            navbar.extend(f"[[{num}]](#p{num}), " for num in page_numbers)
             navbar[-1] = navbar[-1][:-2]  # strip ", " from last chunk
         navbar = "".join(navbar)
         chapternav = "[{}](../inhalt.{})".format(
@@ -407,9 +407,9 @@ class HtmlConverter(OutputGenerator):
         if nxt:
             chapternav += "  " + nxt
         # navigation at start of page
-        nav_start = "{0}\n\n{1}\n\n* * * *\n\n\n".format(chapternav, navbar)
+        nav_start = f"{chapternav}\n\n{navbar}\n\n* * * *\n\n\n"
         # navigation bar at end of page
-        nav_end = "\n\n* * * *\n\n{0}\n\n{1}\n".format(navbar, chapternav)
+        nav_end = f"\n\n* * * *\n\n{navbar}\n\n{chapternav}\n"
         return (nav_start, nav_end)
 
     def cleanup(self):

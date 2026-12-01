@@ -30,9 +30,7 @@ class test_factories(unittest.TestCase):
             self.assertEqual(
                 len(c.get_heading_enumeration()),
                 1,
-                ("only level-one " "chapters should have been counted; got: {}").format(
-                    repr(c.get_heading_enumeration())
-                ),
+                ("only level-one " f"chapters should have been counted; got: {repr(c.get_heading_enumeration())}"),
             )
             self.assertEqual(
                 c.get_heading_enumeration()[0],
@@ -54,8 +52,8 @@ class test_factories(unittest.TestCase):
                 len(c.get_heading_enumeration()),
                 2,
                 (
-                    "two level " "should exist: chapter and section; got instead: {}"
-                ).format(repr(c.get_heading_enumeration())),
+                    "two level " f"should exist: chapter and section; got instead: {repr(c.get_heading_enumeration())}"
+                ),
             )
             self.assertEqual(
                 c.get_heading_enumeration(),
@@ -75,8 +73,8 @@ class test_factories(unittest.TestCase):
                 len(c.get_heading_enumeration()),
                 2,
                 (
-                    "two level " "should exist: chapter and section; got instead: {}"
-                ).format(repr(c.get_heading_enumeration())),
+                    "two level " f"should exist: chapter and section; got instead: {repr(c.get_heading_enumeration())}"
+                ),
             )
             self.assertEqual(
                 c.get_heading_enumeration(),

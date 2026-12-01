@@ -15,7 +15,7 @@ def make_headings(**headings):
     proper_headings = {}
     for path, headings in headings.items():
         if path.startswith("k"):
-            path = "{0}/{0}.md".format(path, path[:3])
+            path = f"{path}/{path}.md"
         else:
             path = "k01/%s.md" % path
         proper_headings[path] = []

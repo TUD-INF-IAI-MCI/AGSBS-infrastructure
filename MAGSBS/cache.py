@@ -1,10 +1,10 @@
 import copy
 import os
-from typing import Any, Dict, Optional
+from typing import Any
 
 from .pandoc import contentfilter
 
-PandocAst = Dict[str, Any]
+PandocAst = dict[str, Any]
 
 
 class DocumentCache:
@@ -20,7 +20,7 @@ class DocumentCache:
     """
 
     def __init__(self) -> None:
-        self._store: Dict[str, PandocAst] = {}
+        self._store: dict[str, PandocAst] = {}
 
     @staticmethod
     def _normalize_path(path: str) -> str:
@@ -30,11 +30,11 @@ class DocumentCache:
         """Store an AST under its normalized absolute document path."""
         self._store[self._normalize_path(path)] = ast
 
-    def get(self, path: str) -> Optional[PandocAst]:
+    def get(self, path: str) -> PandocAst | None:
         """Return the cached AST; callers must treat it as read-only."""
         return self._store.get(self._normalize_path(path))
 
-    def get_or_load(self, path: str) -> Optional[PandocAst]:
+    def get_or_load(self, path: str) -> PandocAst | None:
         """Return an AST, loading and caching it on the first access.
 
         The returned object is the cached AST and must not be modified.
@@ -44,7 +44,7 @@ class DocumentCache:
             self._store[normalized_path] = contentfilter.file2json_ast(normalized_path)
         return self.get(normalized_path)
 
-    def get_copy(self, path: str) -> Optional[PandocAst]:
+    def get_copy(self, path: str) -> PandocAst | None:
         """Return an independent AST copy for transformations and filters."""
         ast = self.get_or_load(path)
         if ast is None:

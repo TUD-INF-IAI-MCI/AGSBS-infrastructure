@@ -184,7 +184,7 @@ def __handle_gladtex_error(error, file_path, dirname):
         return errors.SubprocessError(error.command, msg, path=dirname)
     if details and "Number" in details and "Message" in details:
         number = int(details["Number"])
-        with open(file_path, "r", encoding="utf-8") as file:
+        with open(file_path, encoding="utf-8") as file:
             paragraphs = mparser.rm_codeblocks(
                 mparser.file2paragraphs(file.read().split("\n"))
             )
@@ -210,7 +210,7 @@ def __handle_gladtex_error(error, file_path, dirname):
 
         # get LaTeX error output
         msg = details["Message"].rstrip().lstrip()
-        msg = "formula: {}\n{}".format(list(formulas.values())[number - 1], msg)
+        msg = f"formula: {list(formulas.values())[number - 1]}\n{msg}"
         e = errors.SubprocessError(error.command, msg, path=file_path)
         e.line = "{}, {}".format(*pos)
         return e

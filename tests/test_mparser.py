@@ -435,7 +435,7 @@ class TestCodeBlockRemoval(unittest.TestCase):
         for start in (1, 3, 5):
             self.assertTrue(
                 start in data,
-                "Expected {} in data, but not found.  Got: ".format(start, data),
+                f"Expected {start} in data, but not found.  Got: ",
             )
         self.assertEqual(data[3][0].strip(), "")
 
@@ -454,10 +454,8 @@ class TestLinkParser(unittest.TestCase):
             # first test, if the number of results is as expected
             self.assertTrue(
                 len(outputs[i]) == len(result),
-                '{}: Returned list for string "{}" contains '
-                "({}) reference(s), but ({}) expected.".format(
-                    test_name, inputs[i], len(result), len(outputs[i])
-                ),
+                f'{test_name}: Returned list for string "{inputs[i]}" contains '
+                f"({len(result)}) reference(s), but ({len(outputs[i])}) expected.",
             )
             for j, reference in enumerate(result):
                 self.assertEqual(reference.type, outputs[i][j].type)
@@ -890,7 +888,7 @@ class TestLinkParser(unittest.TestCase):
 class TestElementsIdsExtractor(unittest.TestCase):
     @staticmethod
     def out_msg(message):
-        return "Result is {}".format(message)
+        return f"Result is {message}"
 
     def test_long_entry(self):
         res = mp.get_html_elements_identifiers(
@@ -923,7 +921,7 @@ class TestElementsIdsExtractor(unittest.TestCase):
 class TestUnnumberedHeadings(unittest.TestCase):
     @staticmethod
     def out_msg(heading):
-        return "Unnumbered detection failed for heading {}".format(heading)
+        return f"Unnumbered detection failed for heading {heading}"
 
     @staticmethod
     def get_res(string):

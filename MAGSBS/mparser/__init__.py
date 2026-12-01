@@ -112,7 +112,7 @@ def extract_page_numbers(path, ignore_after_lnum=-1):
     It is set to -1 by default.
     Returned is a list of page numbers. See extract_page_numbers_from_string for
     the actual format."""
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         paragraphs = file2paragraphs(f.read())
         return extract_page_numbers_from_par(
             paragraphs, ignore_after_lnum=ignore_after_lnum

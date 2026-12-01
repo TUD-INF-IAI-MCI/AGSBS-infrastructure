@@ -152,7 +152,7 @@ class Mistkerl:
             return
         if not isinstance(err, ErrorMessage):
             raise TypeError(
-                "Errors may only be of type ErrorMessage, got '{}'".format(str(err))
+                f"Errors may only be of type ErrorMessage, got '{str(err)}'"
             )
         if not err.path:
             err.path = path
