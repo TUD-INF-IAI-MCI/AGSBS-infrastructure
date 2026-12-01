@@ -4,7 +4,8 @@ here. Please note that they are also applied to *.md-files, since LaTeX can be
 embedded there as well."""
 
 import re
-from .meta import FormulaMistake, OnelinerMistake, Mistake, MistakeType
+
+from .meta import FormulaMistake, Mistake, MistakeType, OnelinerMistake
 
 
 class CasesSqueezedOnOneLine(FormulaMistake):

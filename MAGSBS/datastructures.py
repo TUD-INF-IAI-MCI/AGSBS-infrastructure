@@ -6,12 +6,10 @@
 
 import enum
 import os
-import sys
 import re
+import sys
 
-from . import common
-from . import errors
-from . import roman
+from . import common, errors, roman
 
 CHAPTERNUM = re.compile(r"^[a-z|A-Z]+(\d\d).*\.md")
 HEADING_ATTRIBUTES = re.compile(r"^(#\w+\s*|\.\w+\s*|\w+=\w+\s*)+$")

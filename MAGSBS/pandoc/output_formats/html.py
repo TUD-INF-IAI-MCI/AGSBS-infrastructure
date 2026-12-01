@@ -8,11 +8,12 @@ import json
 import os
 import shutil
 import tempfile
+
 import pandocfilters
+
 from ... import config, datastructures, errors, mparser
 from .. import contentfilter
-from ..formats import execute, remove_temp, ConversionProfile, OutputGenerator
-
+from ..formats import ConversionProfile, OutputGenerator, execute, remove_temp
 
 # pylint: disable=line-too-long
 HTML_TEMPLATE = """<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">

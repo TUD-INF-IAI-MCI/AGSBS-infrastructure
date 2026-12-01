@@ -1,5 +1,6 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
 import unittest
+
 import MAGSBS.quality_assurance as qa
 import MAGSBS.quality_assurance.markdown as ma
 

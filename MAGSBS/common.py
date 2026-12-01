@@ -12,7 +12,6 @@ import os
 import sys
 import sysconfig
 
-
 VALID_PREFACE_BGN = ["v"]
 VALID_MAIN_BGN = [
     "k",

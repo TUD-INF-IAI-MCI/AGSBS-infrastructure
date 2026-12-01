@@ -2,8 +2,8 @@
 Markdown document."""
 
 import enum
-from itertools import chain
 import re
+from itertools import chain
 
 
 def all_lines_indented(lines):

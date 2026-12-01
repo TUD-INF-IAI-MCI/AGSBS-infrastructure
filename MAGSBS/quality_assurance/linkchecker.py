@@ -23,15 +23,14 @@ Note: Checking of spaces between close square bracket and open parenthesis
 would cause many false positives.
 """
 
-import os
 import collections
+import os
 from urllib.parse import urlparse
 
 from .. import mparser
-from .meta import ErrorMessage
 from ..common import is_within_lecture
 from ..datastructures import Reference
-
+from .meta import ErrorMessage
 
 WEB_EXTENSIONS = ["html"]
 IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "svg"]

@@ -1,5 +1,6 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports
 import unittest
+
 from MAGSBS.quality_assurance import CasesSqueezedOnOneLine
 
 

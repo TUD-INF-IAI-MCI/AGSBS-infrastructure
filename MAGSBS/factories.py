@@ -8,8 +8,8 @@ auto-generation of certain aspects of the generated material."""
 
 import os
 import sys
-from . import datastructures
-from . import config
+
+from . import config, datastructures
 from .config import MetaInfo
 
 

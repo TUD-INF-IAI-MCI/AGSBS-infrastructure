@@ -1,4 +1,3 @@
 # craft uniform namespace
 
-from . import converter
-from . import formats
+from . import converter, formats

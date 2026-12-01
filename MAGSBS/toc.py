@@ -12,8 +12,8 @@ import re
 
 import pandocfilters
 
-from . import config, errors, mparser, filesystem as fs, datastructures
-from . import datastructures
+from . import config, datastructures, errors, mparser
+from . import filesystem as fs
 
 MetaInfo = config.MetaInfo
 

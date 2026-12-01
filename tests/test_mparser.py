@@ -1,10 +1,14 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
-import unittest, sys, collections, os, itertools
+import collections
+import itertools
+import os
+import sys
+import unittest
 
 sys.path.insert(0, ".")  # just in case
 import MAGSBS.errors as errors
 import MAGSBS.mparser as mp
-from MAGSBS.datastructures import Reference, Heading
+from MAGSBS.datastructures import Heading, Reference
 
 
 def parse_formulas(doc):

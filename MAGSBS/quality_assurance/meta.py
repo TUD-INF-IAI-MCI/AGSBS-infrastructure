@@ -8,8 +8,8 @@
 """This file contains all helper functions and classes to represent a
 mistake."""
 
-from abc import ABCMeta, abstractmethod
 import enum
+from abc import ABCMeta, abstractmethod
 
 
 class MistakeType(enum.Enum):

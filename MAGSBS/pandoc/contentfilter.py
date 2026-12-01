@@ -17,14 +17,12 @@ import sys
 from xml.dom import minidom
 from xml.parsers.expat import ExpatError
 
-import pandocfilters
-
 import gleetex
 import gleetex.pandoc
+import pandocfilters
 
 from ..errors import MathError, SubprocessError
 from ..mparser import pnum_from_str
-
 
 html = lambda text: pandocfilters.RawBlock("html", text)
 

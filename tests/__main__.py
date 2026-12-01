@@ -1,10 +1,13 @@
 # mock out warning registry
-import os, sys
+import os
+import sys
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import unittest
+import unittest.mock
+
 import MAGSBS
-import unittest, unittest.mock
 
 # Running tests will load the built-in MAGSBS localisation support which is not
 # available during test runtime. Hence it's better mocked out. For the few rare

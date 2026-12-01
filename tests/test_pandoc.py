@@ -1,10 +1,17 @@
 # This file does NOT test pandoc, but MAGSBS.pandoc ;)
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports,invalid-name
-import os, shutil, tempfile, unittest, json, pandocfilters
-from MAGSBS.config import MetaInfo
+import json
+import os
+import shutil
+import tempfile
+import unittest
+
+import pandocfilters
+
 import MAGSBS.datastructures as datastructures
 import MAGSBS.errors as errors
 import MAGSBS.pandoc as pandoc
+from MAGSBS.config import MetaInfo
 
 # these are the already normalized keys of the MetaInfo enum
 META_DATA = {

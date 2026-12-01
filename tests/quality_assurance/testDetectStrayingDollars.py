@@ -1,8 +1,9 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
 # absolute imports are fine: we're running test cases from the top directory
+import unittest
+
 import MAGSBS.quality_assurance.markdown as ma
 import MAGSBS.quality_assurance.meta as meta
-import unittest
 
 
 def check(line, lnum=1):

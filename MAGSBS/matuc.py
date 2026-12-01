@@ -17,13 +17,15 @@ import sys
 import textwrap
 
 try:
-    import MAGSBS
     import matuc_impl
+
+    import MAGSBS
 except (SystemError, ModuleNotFoundError):
     # usually happens when executing from source
     try:
-        import MAGSBS
         from matuc_impl import matuc_impl
+
+        import MAGSBS
     except ModuleNotFoundError:
         sys.path.append(".")
         import MAGSBS
@@ -37,7 +39,9 @@ def get_terminal_size():
 
     def ioctl_GWINSZ(fd):
         try:
-            import fcntl, termios, struct
+            import fcntl
+            import struct
+            import termios
 
             cr = struct.unpack("hh", fcntl.ioctl(fd, termios.TIOCGWINSZ, "1234"))
         except:

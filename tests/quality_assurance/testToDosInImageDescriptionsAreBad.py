@@ -1,7 +1,8 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
 import unittest
-from MAGSBS.quality_assurance.meta import ErrorMessage
+
 import MAGSBS.quality_assurance.markdown as ma
+from MAGSBS.quality_assurance.meta import ErrorMessage
 
 
 class TestToDosInImageDescriptionsAreBad(unittest.TestCase):

@@ -9,8 +9,8 @@ MAGSBS-specific extensions.
 # (c) 2014-2026 Sebastian Humenda <shumenda |at| gmx |dot| de>
 # pylint: disable=line-too-long,too-few-public-methods
 
-import enum
 import datetime
+import enum
 import os
 import re
 import sys
@@ -19,9 +19,8 @@ from xml.dom import minidom
 
 import packaging.version
 
-from . import common
+from . import common, roman
 from .errors import ConfigurationError
-from . import roman
 
 VERSION = packaging.version.Version("0.9")
 

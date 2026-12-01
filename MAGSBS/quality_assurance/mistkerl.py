@@ -24,20 +24,17 @@ MistakeType) and return a tuple with (line_number, detailed_error_text_German).
 
 For the documentation of the mistake types, see the appropriate class."""
 
-import os
 import collections
+import os
 from xml.etree import ElementTree as ET
-from .. import config
-from .. import errors
-from .. import filesystem as filesystem
-from .. import mparser
-from .. import roman
 
+from .. import config, errors, mparser, roman
+from .. import filesystem as filesystem
 from .all_formats import *
 from .latex import *
+from .linkchecker import LinkChecker, extract_links
 from .markdown import *
 from .meta import *
-from .linkchecker import LinkChecker, extract_links
 
 
 class Mistkerl:

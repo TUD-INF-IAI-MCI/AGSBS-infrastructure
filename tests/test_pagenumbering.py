@@ -1,5 +1,6 @@
+import sys
+import unittest
 from re import Pattern
-import unittest, sys
 
 sys.path.insert(0, ".")  # just in case
 import os

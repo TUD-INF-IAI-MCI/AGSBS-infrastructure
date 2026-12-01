@@ -13,16 +13,12 @@ the field converters of the pandoc class.
 # pylint: disable=multiple-imports
 
 import os
-from .formats import ConversionProfile, OutputFormat
-from .output_formats.html import HtmlConverter
-from .output_formats.epub import EpubConverter
-from .. import config
-from ..config import MetaInfo
-from .. import common
-from .. import datastructures
-from .. import errors
-from .. import filesystem
 
+from .. import common, config, datastructures, errors, filesystem
+from ..config import MetaInfo
+from .formats import ConversionProfile, OutputFormat
+from .output_formats.epub import EpubConverter
+from .output_formats.html import HtmlConverter
 
 ACTIVE_CONVERTERS = [HtmlConverter, EpubConverter]
 

@@ -9,11 +9,12 @@ import json
 import os
 import shutil
 import tempfile
+
 import pandocfilters
+
 from ... import errors, mparser
 from .. import contentfilter
-from ..formats import execute, ConversionProfile, OutputGenerator
-
+from ..formats import ConversionProfile, OutputGenerator, execute
 
 CSS_TEMPLATE = """/* This defines styles and classes used in the book */
 body { margin: 5%; text-align: justify; font-size: medium; }

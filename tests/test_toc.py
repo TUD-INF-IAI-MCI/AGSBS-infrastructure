@@ -3,10 +3,12 @@ import os
 import shutil
 import tempfile
 import unittest
+
 import MAGSBS.datastructures
-from MAGSBS.cache import DocumentCache
-from MAGSBS import config
 import MAGSBS.toc as toc
+from MAGSBS import config
+from MAGSBS.cache import DocumentCache
+
 
 # shorthand for creating headings
 def h(text, level, chapter=None):

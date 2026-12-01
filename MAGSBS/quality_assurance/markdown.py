@@ -7,8 +7,9 @@
 
 import os
 import re
+
+from .. import common, config
 from .meta import Mistake, MistakeType, OnelinerMistake
-from .. import config, common
 
 MetaInfo = config.MetaInfo
 

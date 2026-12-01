@@ -7,10 +7,9 @@
 
 import os
 
-from . import config
-from .config import MetaInfo
+from . import config, errors
 from .common import is_valid_file
-from . import errors
+from .config import MetaInfo
 
 # pylint: disable=redefined-builtin
 

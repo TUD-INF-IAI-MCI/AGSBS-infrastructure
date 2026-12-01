@@ -2,8 +2,9 @@
 
 import os
 from xml.etree import ElementTree as ET
-from .. import config, common
-from .meta import MistakeType, Mistake, OnelinerMistake
+
+from .. import common, config
+from .meta import Mistake, MistakeType, OnelinerMistake
 
 
 class ConfigurationValuesAreAllSet(Mistake):

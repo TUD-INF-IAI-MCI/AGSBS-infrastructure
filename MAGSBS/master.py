@@ -6,14 +6,9 @@
 """For documentation about this module, please refer to its classs master."""
 
 import os
-from . import cache
-from . import config
+
+from . import cache, common, config, errors, filesystem, pandoc, toc
 from .config import MetaInfo
-from . import common
-from . import errors
-from . import filesystem
-from . import pandoc
-from . import toc
 
 
 class Master:

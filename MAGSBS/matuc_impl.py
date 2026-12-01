@@ -14,13 +14,13 @@ The actual output is formatted and printed using scripts called matuc and
 matuc_js. They share *all* of the functionality of this module and just define a
 text and a JSON interface."""
 # pylint: disable=invalid-name
-from abc import ABCMeta, abstractmethod
 import argparse
 import collections
 import io
 import os
 import sys
 import textwrap
+from abc import ABCMeta, abstractmethod
 
 import MAGSBS.common
 import MAGSBS.config
@@ -30,10 +30,10 @@ import MAGSBS.factories
 import MAGSBS.filesystem
 import MAGSBS.master
 import MAGSBS.mparser
-from MAGSBS import pagenumbering
 import MAGSBS.pandoc
 import MAGSBS.quality_assurance
 import MAGSBS.toc
+from MAGSBS import pagenumbering
 
 PROCNAME = os.path.basename(sys.argv[0])
 

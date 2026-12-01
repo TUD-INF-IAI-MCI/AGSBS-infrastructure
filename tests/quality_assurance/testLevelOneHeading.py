@@ -1,9 +1,9 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports
-import unittest
 import random
+import unittest
 
-from MAGSBS.quality_assurance import LevelOneHeading
 from MAGSBS import datastructures
+from MAGSBS.quality_assurance import LevelOneHeading
 
 
 def make_headings(**headings):

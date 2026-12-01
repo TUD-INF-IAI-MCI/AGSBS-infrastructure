@@ -14,7 +14,8 @@ Dependencies:
 If running from Windows: haskell-platform
 """
 
-import os, os.path as path
+import os
+import os.path as path
 import shutil
 import subprocess
 import sys
@@ -134,7 +135,9 @@ class SetUp:
         # pylint: disable=unused-variable,multiple-imports
         # fetch gladtex
         os.mkdir(BUILD_DIRECTORY)
-        import io, urllib.request, zipfile
+        import io
+        import urllib.request
+        import zipfile
 
         # fetch pandoc installer, extract pandoc.exe (is a static binary)
         tmp = os.path.join(BUILD_DIRECTORY, "tmp.pandoc")

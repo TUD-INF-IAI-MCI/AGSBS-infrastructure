@@ -16,7 +16,6 @@ import re
 
 from ..datastructures import Reference
 
-
 # Regexp for finding ids within div and span html elements
 IDS_REGEX = re.compile(r"<(?:div|span|hr).*?id=[\"'](\S+?)[\"']")
 

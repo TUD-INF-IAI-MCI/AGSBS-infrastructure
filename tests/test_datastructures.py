@@ -1,11 +1,13 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports
-import unittest, sys
+import sys
+import unittest
 
 sys.path.insert(0, ".")  # just in case
+import os
+
 import MAGSBS.datastructures as datastructures
 import MAGSBS.errors as errors
 from MAGSBS.common import setup_i18n
-import os
 
 setup_i18n()
 

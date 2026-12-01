@@ -1,12 +1,13 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports
+import os
+import shutil
+import tempfile
 import unittest
 from unittest.mock import patch
 
-import os
 import packaging.version
-import shutil
-import tempfile
-from MAGSBS import config, common, errors
+
+from MAGSBS import common, config, errors
 from MAGSBS.config import MetaInfo
 
 conf = lambda conf, version=str(config.VERSION): config.LectureMetaData(

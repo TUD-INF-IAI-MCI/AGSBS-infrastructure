@@ -9,8 +9,9 @@ import enum
 import os
 import re
 import subprocess
+
+from .. import common, config, datastructures, errors, mparser
 from ..config import MetaInfo
-from .. import config, common, datastructures, errors, mparser
 
 
 class ConversionProfile(enum.Enum):

@@ -13,10 +13,10 @@ import os
 import re
 
 from .. import config, datastructures, errors, roman
-
-from .headings import extract_headings_from_par, extract_headings
+from .headings import extract_headings, extract_headings_from_par
+from .links import find_links_in_markdown, get_html_elements_identifiers
 from .remove_codeblocks import rm_codeblocks
-from .links import get_html_elements_identifiers, find_links_in_markdown
+
 
 # this has to be in mparser, because otherwise there will be a cyclic dependency
 # between mparser and filesystem
