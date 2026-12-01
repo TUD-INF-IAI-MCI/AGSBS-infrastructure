@@ -1,7 +1,6 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
 import unittest
 
-import MAGSBS.errors as errors
 import MAGSBS.quality_assurance
 import MAGSBS.quality_assurance.markdown as ma
 
@@ -65,7 +64,7 @@ class TestTextInItemizeShouldntStartWithItemizeCharacter(unittest.TestCase):
         text = {
             1: [
                 "- fooobar",
-                "- *Cost = max \# of simultaneous accesses to a single bank*",
+                r"- *Cost = max \# of simultaneous accesses to a single bank*",
             ]
         }
         self.assertEqual(self.run_checker(text), None)

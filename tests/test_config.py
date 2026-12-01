@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import packaging.version
 
-from MAGSBS import common, config, errors
+from MAGSBS import config, errors
 from MAGSBS.config import MetaInfo
 
 conf = lambda conf, version=str(config.VERSION): config.LectureMetaData(

@@ -36,7 +36,7 @@ class test_DetectStrayingDollars(unittest.TestCase):
         self.assertNotEqual(check(text), None)
 
     def test_that_escaped_dollars_are_ignored(self):
-        text = "formula: $jo$ and \$ is ignored"
+        text = r"formula: $jo$ and \$ is ignored"
         self.assertEqual(check(text), None)
 
     def test_that_prices_are_ignored(self):

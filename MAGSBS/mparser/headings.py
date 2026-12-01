@@ -111,7 +111,7 @@ def extract_headings_from_par(paragraphs, max_headings=-1, remove_duplicates=Tru
             add_heading(start_line, text, 1)
         elif (
             paragraph[potential_underline_at].startswith("---")
-            and not " " in paragraph[potential_underline_at]
+            and " " not in paragraph[potential_underline_at]
         ):
             add_heading(start_line, text, 2)
     return headings

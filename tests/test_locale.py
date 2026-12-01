@@ -1,7 +1,5 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable,multiple-imports
 import os
-import sys
-import tempfile
 import unittest
 from unittest.mock import patch
 

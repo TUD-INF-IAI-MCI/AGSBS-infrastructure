@@ -128,7 +128,7 @@ indexing of page numbers."""
 
     def worker(self, *args):
         for pnum in args[0]:
-            if not pnum.identifier in self.page_identifiers:
+            if pnum.identifier not in self.page_identifiers:
                 err_message = _(
                     'The page number "{}" can\'t be recognised, '
                     "possibly due to a typo, hence it is ignored at the "
@@ -376,7 +376,7 @@ class DetectStrayingDollars(OnelinerMistake):
     """An uneven number of dollar signs can indicate either a multi-line formula enclosed by only $...$ or a forgotten closing formula. Both is errorneous."""
 
     def check(self, lnum, line):
-        if not "$" in line:
+        if "$" not in line:
             return
         line = line.replace("$$", "").replace("\\$", "")
         # count single $-signs
@@ -499,7 +499,7 @@ class BrokenImageLinksAreDetected(OnelinerMistake):
         if self._pattern.search(line.lower()):
             # check whether ! [ ] ( ) are all in the line, if so, it's a false positive
             for punct in ["(", ")", "[", "]", "!"]:
-                if not punct in line:
+                if punct not in line:
                     return self.error(
                         _(
                             "The included image is using wrong "

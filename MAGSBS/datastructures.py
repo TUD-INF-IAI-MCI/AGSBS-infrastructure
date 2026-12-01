@@ -63,7 +63,7 @@ def decode(in_bytes):
         # add some more:
         import locale
 
-        if not locale.getdefaultlocale()[1] in encodings:
+        if locale.getdefaultlocale()[1] not in encodings:
             encodings.insert(0, locale.getdefaultlocale()[1])
         output = None
         while encodings and not output:

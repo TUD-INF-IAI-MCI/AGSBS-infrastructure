@@ -79,7 +79,7 @@ class OutputFormatter:
         """A simple wrapper to pass the warning to the warning registry."""
         if not hasattr("__getitem__"):
             raise TypeError("Dictionary-alike object required")
-        if not "message" in warn:
+        if "message" not in warn:
             raise ValueError("A warning must have a message.")
         MAGSBS.common.WarningRegistry().register_warning(warn)
 
@@ -602,7 +602,7 @@ sub-directory configurations or initialization of a new project."""
                 # second arg is optional
                 pos = tuple(filter(bool, (mt.lineno, mt.pos_on_line)))
                 new = {pos: mt.message}
-                if not mt.path in transformed:  # add sublist if not present
+                if mt.path not in transformed:  # add sublist if not present
                     transformed[mt.path] = []
                 transformed[mt.path].append(new)
             # sort errors by (lineno, pos_on_line); convert to readable

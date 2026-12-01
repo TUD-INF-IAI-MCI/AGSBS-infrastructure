@@ -212,7 +212,7 @@ instead.
                 if tag == "version":
                     version_read = True
                     self.__check_for_version(self.__path, child.text)
-                elif not tag in xmlkey2dict:
+                elif tag not in xmlkey2dict:
                     raise ConfigurationError(
                         _(
                             "Unknown key %s, skipping. Please"
@@ -465,7 +465,7 @@ class Translate:
         self.lang = "de"
 
     def set_language(self, lang):
-        if not lang in self.supported_languages:
+        if lang not in self.supported_languages:
             supported_languages = ", ".join(self.supported_languages)
             raise ValueError(
                 _(f"unsupported language {lang}; known languages: {supported_languages}")

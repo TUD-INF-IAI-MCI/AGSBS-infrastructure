@@ -135,9 +135,7 @@ class SetUp:
         # pylint: disable=unused-variable,multiple-imports
         # fetch gladtex
         os.mkdir(BUILD_DIRECTORY)
-        import io
         import urllib.request
-        import zipfile
 
         # fetch pandoc installer, extract pandoc.exe (is a static binary)
         tmp = os.path.join(BUILD_DIRECTORY, "tmp.pandoc")

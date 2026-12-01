@@ -1,12 +1,10 @@
 # pylint: disable=too-many-public-methods,import-error,too-few-public-methods,missing-docstring,unused-variable
 import collections
 import itertools
-import os
 import sys
 import unittest
 
 sys.path.insert(0, ".")  # just in case
-import MAGSBS.errors as errors
 import MAGSBS.mparser as mp
 from MAGSBS.datastructures import Heading, Reference
 
@@ -619,7 +617,7 @@ class TestLinkParser(unittest.TestCase):
         # standalone links are specific types of labeled links
         test_inputs = [
             "See [my website][].",
-            "[1]\n\![test][]\nabc ![test2] def",
+            "[1]\n\\![test][]\nabc ![test2] def",
         ]
         test_outputs = [
             [
@@ -737,10 +735,10 @@ class TestLinkParser(unittest.TestCase):
             '<div><div id="my_ID"/><span></span></div><span/>'
             '<DiV><DIV id="my_id2"><SPAN>[tEst](#TesT)</SPAN></DiV><SPAN/>',
             "Seiten: [[15]](#seite-15--),\n [[20]](#seite-20--)",
-            " \[RT\], errors) or biological (electromyographic \[EMG\]",
-            "[a\[], [\]], [\[\]] and \n[](\])",
-            "[po\\\[abc\\\][d]kus\](normal)",
-            "\![image](google.jpg)",
+            r" \[RT\], errors) or biological (electromyographic \[EMG\]",
+            "[a\\[], [\\]], [\\[\\]] and \n[](\\])",
+            "[po\\\\[abc\\\\][d]kus\\](normal)",
+            r"\![image](google.jpg)",
             r"\\[this\\\[this not\]\\]",
         ]
         test_outputs = [
@@ -758,10 +756,10 @@ class TestLinkParser(unittest.TestCase):
             ],
             [],
             [
-                Reference(Reference.Type.IMPLICIT, False, "a\[", None, False, 1),
-                Reference(Reference.Type.IMPLICIT, False, "\]", None, False, 1),
-                Reference(Reference.Type.IMPLICIT, False, "\[\]", None, False, 1),
-                Reference(Reference.Type.INLINE, False, "", "\]", False, 2),
+                Reference(Reference.Type.IMPLICIT, False, r"a\[", None, False, 1),
+                Reference(Reference.Type.IMPLICIT, False, r"\]", None, False, 1),
+                Reference(Reference.Type.IMPLICIT, False, r"\[\]", None, False, 1),
+                Reference(Reference.Type.INLINE, False, "", r"\]", False, 2),
             ],
             [
                 Reference(
@@ -849,10 +847,10 @@ class TestLinkParser(unittest.TestCase):
 
     def test_formulas(self):
         test_inputs = [
-            "Formula (e.g. $\sqrt[5]{8547799037)}$.",
+            r"Formula (e.g. $\sqrt[5]{8547799037)}$.",
             "$$ blok formula [no] [detection](test) \n nor [ref]:abc.com $$",
-            "\$ there is [formula] \$",
-            "\$ not even in [link \$ test]: reference",
+            r"\$ there is [formula] \$",
+            r"\$ not even in [link \$ test]: reference",
         ]
         test_outputs = [
             [],
@@ -862,7 +860,7 @@ class TestLinkParser(unittest.TestCase):
                 Reference(
                     Reference.Type.EXPLICIT,
                     False,
-                    "link \$ test",
+                    r"link \$ test",
                     "reference",
                     False,
                     1,
@@ -932,7 +930,7 @@ class TestUnnumberedHeadings(unittest.TestCase):
     def test_head_label(self):
         test_cases = [
             "H 1 {.unnumbered}",
-            "H2\t\t\\\{-}",
+            "H2\t\t\\\\{-}",
             "H3  {-",
             "H4 {-}",
             "H5 {.class .unnumbered .different}",

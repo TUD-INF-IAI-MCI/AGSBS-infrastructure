@@ -1,7 +1,6 @@
 """This file contains functions required to detect and remove code blocks from a
 Markdown document."""
 
-import enum
 import re
 from itertools import chain
 

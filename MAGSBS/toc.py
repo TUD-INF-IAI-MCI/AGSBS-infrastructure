@@ -87,7 +87,7 @@ By calling the function, the actual index is build."""
                 ):
                     return headings  # modification detected, was edited
             else:  # paragraph with exactly one line
-                if not start_line in heading_lines:
+                if start_line not in heading_lines:
                     return headings
 
         #  at this point, no modifications found, construct new headings
@@ -203,10 +203,10 @@ class ChapterNumberEnumerator:
             )
         elif heading.get_chapter_number() is None or heading.get_level() is None:
             raise ValueError(
-                
+
                     "Neither get_level() nor get_chapter_number() "
                     "may be None for the given heading"
-                
+
             )
             # each chapter has its own sections, so if new chapter, reset all
             # section counter

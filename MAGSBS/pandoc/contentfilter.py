@@ -11,7 +11,6 @@ document and extracting, removing or alterint the AST."""
 
 import json
 import os
-import re
 import subprocess
 import sys
 from xml.dom import minidom
@@ -245,7 +244,7 @@ def epub_create_back_links(key, value, fmt, meta):
         if not all(x in content.attributes for x in ["id", "class"]):
             return
         anchor_id = content.attributes["id"].value + "_back"
-        if not anchor_id in meta["ids"]:
+        if anchor_id not in meta["ids"]:
             return
         # get the id to put it later in the link to go back
         # the original link will have a matching id
@@ -289,7 +288,7 @@ def epub_collect_ids(key, value, fmt, meta):
             return
         content = content[0]
         # check if there is an id
-        if not "id" in content.attributes:
+        if "id" not in content.attributes:
             return
         meta["ids"][content.attributes["id"].value] = meta["chapter"]
 
@@ -304,7 +303,7 @@ def epub_unnumbered_toc(key, value, fmt, meta, modify_ast=True):
 
 def suppress_captions(key, value, fmt, meta, modify_ast=True):
     """Images on a paragraph of its own get a caption, suppress that."""
-    if modify_ast and not fmt in ["html", "html5"]:
+    if modify_ast and fmt not in ["html", "html5"]:
         return
     if key == "Image":
         # value consists of a list with the last item being a list again; this

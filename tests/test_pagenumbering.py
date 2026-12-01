@@ -1,9 +1,7 @@
 import sys
 import unittest
-from re import Pattern
 
 sys.path.insert(0, ".")  # just in case
-import os
 
 import MAGSBS
 from MAGSBS import pagenumbering
