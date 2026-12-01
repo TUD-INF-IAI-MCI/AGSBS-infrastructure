@@ -51,18 +51,19 @@ class MAGSBS_error(Exception):
 
 
 class SubprocessError(MAGSBS_error):
-    """SubprocessError(command, message, path)
-    command     May be a string or a list like it is passed to subprocess.Popen;
-                it'll be displayed in the error message.
-    message     Can be either command output or a descriptive message.
-    path        Directory in which the subprocess was run in. os.path.abspath is
-                executed on this path.
+    """Report failed subprocess.
 
-    The error object will have attributes called command, message, path and line
-    number (where the last may be None).
+    command     String or list as passed to subprocess.Popen; shown in message.
+    message     Command output or descriptive message.
+    path        File or directory affected by error; made absolute. Leave unset
+                if unknown, so callers can fill in context.
+
+    The error object has attributes command, message, path and line; path and
+    line may be None.
     """
 
-    def __init__(self, command, message, path=os.getcwd(), line=None):
+    def __init__(self, command, message, path=None, line=None):
+        """Record command, its output and affected path."""
         self.command = (
             " ".join(map(shlex.quote, command))
             if isinstance(command, list)
@@ -73,13 +74,12 @@ class SubprocessError(MAGSBS_error):
             _("error while running: {command}").format(command=cmd) + f"\n{message}"
         )
         super().__init__(message)
-        self.path = os.path.abspath(path)
+        self.path = os.path.abspath(path) if path else None
         self.line = line
 
     def __str__(self):
-        return self.message.rstrip() + (
-            "" if not self.path else "\n  Path: " + self.path
-        )
+        """Format message; append path if known."""
+        return self.message.rstrip() + (f"\n  Path: {self.path}" if self.path else "")
 
 
 class ConfigurationError(MAGSBS_error):
