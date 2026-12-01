@@ -32,3 +32,23 @@ include = ["MAGSBS*"]
 [tool.setuptools-gettext]
 source_dir = "po"
 build_dir = "mo"
+
+[tool.ruff]
+line-length = 88
+extend-exclude = ["build", "dist"]
+# gettext installs _() as builtin
+builtins = ["_"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import sorting
+    "UP",  # pyupgrade
+    "B",   # bugbear
+    "D",   # docstrings
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
