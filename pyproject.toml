@@ -7,6 +7,7 @@ name = "MAGSBS-matuc"
 version = "0.9"
 description = "MAGSBS - MarkDown AG SBS module"
 readme = "README.md"
+requires-python = ">=3.13"
 license = { text = "LGPL" }
 authors = [
     { name = "Sebastian Humenda" },

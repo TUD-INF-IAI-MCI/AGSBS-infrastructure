@@ -8,7 +8,7 @@ The version is automatically extracted from MAGSBS.config.VERSION.
 Dependencies:
 
 * nsis (Nullsoft Installer)
-* python >= 3.4
+* python >= 3.13
 * pandocfilters
 * 7z or unzip (command-line programs)
 If running from Windows: haskell-platform
